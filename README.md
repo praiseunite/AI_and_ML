@@ -1,6 +1,6 @@
 # AI and ML with Python
 
-Sessions 01–02 are available. Later sessions are planned.
+Sessions 01–03 are available. Later sessions are planned.
 
 Open `students/index.html` to browse the lessons in order. Reading and interactive activities work offline; running Python in the browser requires internet. Downloadable programs use Python 3.
 
