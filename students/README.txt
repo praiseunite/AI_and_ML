@@ -1,12 +1,12 @@
 AI AND ML WITH PYTHON — STUDENT COURSE WEBSITE
 
-The homepage and Sessions 01-01 use a dark theme by default.
+The homepage and Sessions 01-02 use a dark theme by default.
 
 OPEN THE WHOLE COURSE
 1. Extract the complete ZIP. Do not open the lesson while it is inside the ZIP.
 2. Open the extracted students folder.
 3. Double-click index.html. This is the course homepage.
-4. Click Start Session 01.
+4. Click Start Session 01, or choose Sessions 02-02 from their course cards.
 
 If index.html opens in a text editor, right-click it and choose:
 Open with > Google Chrome, Microsoft Edge, or Firefox.
@@ -15,7 +15,7 @@ Keep the website folders together. The homepage links to TL01/index.html.
 
 COURSE STATUS
 The website has a roadmap for all 20 two-hour sessions (40 teaching hours).
-Sessions 01-01 are available. Sessions 02-20 are labelled Planned and do not
+Sessions 01-02 are available. Sessions 03-20 are labelled Planned and do not
 yet contain authored HTML lessons.
 
 OFFLINE AND PYTHON
