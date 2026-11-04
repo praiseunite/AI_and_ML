@@ -1,0 +1,47 @@
+"use strict";
+// Validate DOM handlers and arithmetic parity; no browser rendering or execution.
+const fs=require("fs"),vm=require("vm"),assert=require("assert/strict"),path=require("path");
+const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,".verification/tl05_fixture.json"),"utf8"));
+class Element{
+    constructor(spec={tag:"div",attrs:{},text:""}){this.tagName=spec.tag;this.attrs=spec.attrs;this.id=spec.attrs.id;this.dataset={};Object.entries(spec.attrs).forEach(([key,value])=>{if(key.startsWith("data-"))this.dataset[key.slice(5)]=value;});this.value=spec.tag==="textarea"?spec.text:spec.attrs.value||"";this._text=spec.text;this.children=[];this.events={};this.checked=false;this.disabled="disabled" in spec.attrs;this.hidden="hidden" in spec.attrs;}
+    set textContent(value){this._text=String(value);this.children=[];}
+    get textContent(){return this._text;}
+    addEventListener(name,handler){(this.events[name]??=[]).push(handler);}
+    emit(name,event={}){for(const handler of this.events[name]||[])handler({currentTarget:this,...event});}
+    appendChild(child){this.children.push(child);return child;}
+    remove(){}
+    click(){this.emit("click");}
+    setRangeText(text,start,end){this.value=this.value.slice(0,start)+text+this.value.slice(end);}
+}
+function setup(seed={},blocked=false){
+    const elements=fixture.elements.map(spec=>new Element(spec));const ids=Object.fromEntries(elements.filter(e=>e.id).map(e=>[e.id,e]));ids["example-choice"].value="practice_foundations.py";
+    const storage=new Map(Object.entries(seed)),downloads=[],blobs=new Map();let prints=0;
+    const document={body:new Element(),getElementById:id=>{assert.ok(ids[id],"Missing ID: "+id);return ids[id];},querySelectorAll:selector=>elements.filter(e=>selector.startsWith("[")&&selector.slice(1,-1) in e.attrs),querySelector:selector=>{const match=/label\[for="([^"]+)"\]/.exec(selector);return match?elements.find(e=>e.tagName==="label"&&e.attrs.for===match[1]):null;},createElement:tag=>{const el=new Element({tag,attrs:{},text:""});if(tag==="a")el.click=()=>downloads.push({name:el.download,blob:blobs.get(el.href)});return el;}};
+    const context={document,localStorage:{setItem:(key,value)=>{if(blocked)throw Error("Unavailable");storage.set(key,value);},getItem:key=>storage.get(key)||null,removeItem:key=>storage.delete(key)},Blob,URL:{createObjectURL:blob=>{const url="blob:"+blobs.size;blobs.set(url,blob);return url;},revokeObjectURL:()=>{}},setTimeout:()=>1,clearTimeout:()=>{},window:{print:()=>prints++},Worker:class{postMessage(){}terminate(){}}};
+    vm.createContext(context);vm.runInContext(fixture.script,context);return {ids,context,storage,downloads,elements,get prints(){return prints;}};
+}
+const env=setup(),evaluate=code=>vm.runInContext(code,env.context),plain=value=>JSON.parse(JSON.stringify(value)),close=(a,b)=>assert.ok(Math.abs(a-b)<1e-12,`${a} != ${b}`);
+new vm.Script(evaluate("pythonSource"));
+for(const oracle of fixture.foundations){const result=plain(evaluate(`predictionReport(${JSON.stringify(oracle.training)},${JSON.stringify(oracle.test)},${oracle.threshold})`));close(result.prediction,oracle.prediction);close(result.mae,oracle.mae);assert.equal(result.reviews,oracle.reviews);result.rows.forEach((row,index)=>close(row.error,oracle.errors[index]));}
+for(const oracle of fixture.recommendations){const result=plain(evaluate(`compareMethods(${JSON.stringify(oracle.ada)},${JSON.stringify(oracle.preferences)},${oracle.weight})`));assert.equal(result.selected?.user||null,oracle.neighbor);for(const name of ["content","collaborative","hybrid"]){assert.deepEqual(result[name].map(row=>row.title),oracle[name].map(row=>row.title));result[name].forEach((row,index)=>close(row[name==="content"?"content":name==="collaborative"?"collaborative":"score"],oracle[name][index].score));}}
+const {ids}=env;
+ids["calculate-prediction"].click();assert.equal(ids["prediction-result"].hidden,false);assert.equal(ids["mean-result"].textContent,"25");assert.equal(ids["review-result"].textContent,"1");assert.equal(ids["prediction-rows"].children.length,3);assert.equal(ids["prediction-rows"].children[0].children[3].textContent,"No");
+ids["compare-methods"].click();assert.equal(ids["recommendation-result"].hidden,false);assert.equal(ids["content-list"].children.length,2);assert.equal(ids["collaborative-list"].children.length,3);assert.equal(ids["hybrid-list"].children.length,3);
+ids["review-threshold"].value="4";ids["review-threshold"].emit("input");assert.equal(ids["prediction-result"].hidden,true);assert.equal(ids["recommendation-result"].hidden,false);ids["calculate-prediction"].click();assert.equal(ids["review-result"].textContent,"3");
+ids["weight-python"].value="0";ids["weight-python"].emit("input");assert.equal(ids["recommendation-result"].hidden,true);assert.equal(ids["prediction-result"].hidden,false);
+for(const value of ["", "20,", "20,,25", "-2,3", "1e3", "NaN", "Infinity", "20 minutes", "1000001", Array(101).fill("1").join(",")]){ids["training-times"].value=value;ids["calculate-prediction"].click();assert.equal(ids["prediction-result"].hidden,true);assert.ok(ids["prediction-error"].textContent);}
+ids["training-times"].value="0, .5, 1.5";ids["test-times"].value="0";ids["review-threshold"].value="0";ids["calculate-prediction"].click();assert.equal(ids["prediction-result"].hidden,false);close(Number(ids["mean-result"].textContent),0.667);
+ids["review-threshold"].value="-1";ids["calculate-prediction"].click();assert.equal(ids["prediction-result"].hidden,true);ids["review-threshold"].value="0";
+for(const [id,value] of [["ada-python","0"],["ada-ai","2.5"],["weight-ai","-1"],["weight-python",""],["content-weight","1.1"]]){const old=ids[id].value;ids[id].value=value;ids["compare-methods"].click();assert.equal(ids["recommendation-result"].hidden,true);assert.ok(ids["recommendation-error"].textContent);ids[id].value=old;}
+ids["ada-python"].value="";ids["ada-ai"].value="";ids["weight-python"].value="2";ids["compare-methods"].click();assert.equal(ids["collaborative-list"].children.length,0);assert.equal(ids["hybrid-list"].children.length,3);
+["weight-python","weight-ai","weight-projects"].forEach(id=>ids[id].value="0");ids["compare-methods"].click();assert.equal(ids["content-list"].children.length,0);assert.equal(ids["hybrid-list"].children.length,0);
+// Item-level missing collaborative evidence follows content fallback at weight zero.
+assert.equal(evaluate('(()=>{const old=otherRatings.Bola["Python for AI"];delete otherRatings.Bola["Python for AI"];const row=compareMethods({"Python Basics":5,"AI Concepts":4},[2,1,0],0).rows.find(row=>row.title==="Python for AI");otherRatings.Bola["Python for AI"]=old;return row.score;})()'),1);
+assert.equal(evaluate('(()=>{const old=otherRatings.Chidi;otherRatings.Chidi={...otherRatings.Bola};const chosen=compareMethods({"Python Basics":5,"AI Concepts":4},[2,1,0],0.5).selected.user;otherRatings.Chidi=old;return chosen;})()'),"Bola");
+ids["code-editor"].value="print('my own work')";ids["example-choice"].value="practice_recommendations.py";ids["load-example"].click();assert.ok(ids["code-editor"].value.includes("hybrid_candidates"));ids["undo-example"].click();assert.equal(ids["code-editor"].value,"print('my own work')");assert.equal(ids["undo-example"].disabled,true);
+ids["example-choice"].value="resource_challenge.py";ids["load-example"].click();assert.ok(ids["code-editor"].value.includes("return None"));assert.ok(ids["example-status"].textContent.includes("unfinished"));const before=ids["code-editor"].value;ids["example-choice"].value="__proto__";ids["load-example"].click();assert.equal(ids["code-editor"].value,before);ids["example-choice"].value="resource_challenge.py";
+ids["challenge-explain"].value="I can explain the tie policy.";ids["challenge-explain"].emit("input");const complete=env.elements.find(el=>el.dataset.complete==="challenge");complete.checked=true;complete.emit("change");assert.equal(ids.progress.value,1);
+const restored=setup(Object.fromEntries(env.storage));assert.equal(restored.ids["challenge-explain"].value,ids["challenge-explain"].value);assert.equal(restored.ids["code-editor"].value,before);assert.equal(restored.ids["example-choice"].value,"resource_challenge.py");assert.equal(restored.ids["training-times"].value,"0, .5, 1.5");assert.equal(restored.ids.progress.value,1);assert.equal(restored.ids["undo-example"].disabled,true);
+const unavailable=setup({},true);assert.ok(unavailable.ids["save-status"].textContent.includes("unavailable"));unavailable.ids["challenge-explain"].emit("input");
+ids["download-code"].click();env.elements.find(el=>"data-export" in el.attrs).click();env.elements.find(el=>"data-print" in el.attrs).click();assert.equal(env.prints,1);
+(async()=>{assert.equal(await env.downloads.find(row=>row.name==="my_session_05.py").blob.text(),ids["code-editor"].value+"\n");const answers=await env.downloads.find(row=>row.name==="session-05-my-answers.txt").blob.text();assert.ok(answers.includes("I can explain the tie policy."));assert.ok(answers.includes("0, .5, 1.5"));assert.ok(answers.includes("[Blank / unknown]"));console.log(`PASS: ${fixture.foundations.length} prediction and ${fixture.recommendations.length} recommender parity cases; DOM mock validation, separate bench clearing, fallbacks/ties, loader/Undo, unfinished-starter notice, saving/progress/export. No visual/browser-runtime claim.`);})().catch(error=>{console.error(error);process.exitCode=1;});
