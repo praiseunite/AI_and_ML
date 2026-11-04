@@ -1,0 +1,8 @@
+# Private teaching notes must never be included in student Git pushes.
+/instructor/
+
+# Generated distribution archives and local Python caches.
+/distribution/
+__pycache__/
+*.pyc
+/sources/.verification/
