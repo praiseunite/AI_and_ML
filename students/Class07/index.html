@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Class 7 · ML-based anomaly detection</title>
+<style>
+:root{--paper:#f5f3ed;--card:#fffefa;--ink:#203147;--muted:#596778;--line:#d9dedc;--blue:#214e76;--teal:#167467;--orange:#b14c2d;--code:#182b40;--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--blue)}button,input,textarea{font:inherit}button,a,input,textarea,summary{outline-offset:4px}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--orange)}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:10px 16px;background:white;color:var(--ink);font-weight:650}button:hover{border-color:var(--blue)}button:disabled{opacity:.55;cursor:not-allowed}.primary{background:var(--blue);color:white;border-color:var(--blue)}.layout{display:grid;grid-template-columns:254px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;padding:30px 23px;background:#eaece7;border-right:1px solid var(--line);overflow:auto}.brand{font-weight:850;letter-spacing:.12em;font-size:12px;color:var(--teal)}.sidebar h2{font-size:21px;line-height:1.3;margin:18px 0 5px}.small{font-size:13px;color:var(--muted)}.nav{display:grid;gap:7px;margin:26px 0}.nav a{text-decoration:none;color:var(--ink);padding:9px 10px;border-radius:8px;font-size:14px;line-height:1.4}.nav a:hover{background:#fffefa}.nav span{display:inline-block;width:26px;color:var(--teal);font-size:12px;font-weight:750}.sidebar progress{width:100%;height:8px;accent-color:var(--teal)}.sidebar button{width:100%;margin-top:9px;font-size:13px}main{max-width:1050px;width:100%;padding:48px 55px 70px;margin:auto}.eyebrow{color:var(--teal);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}h1{font-size:clamp(32px,4vw,53px);letter-spacing:-.045em;line-height:1.12;max-width:720px;margin:15px 0 20px}h2{font-size:27px;letter-spacing:-.025em;line-height:1.25;margin:6px 0 18px}h3{font-size:18px;line-height:1.4;margin:0 0 8px}p{margin:0 0 16px}.lead{font-size:19px;color:var(--muted);max-width:740px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}.chip{padding:5px 12px;border:1px solid var(--line);border-radius:30px;font-size:12px;background:var(--card)}section{margin:42px 0 0;padding-top:28px;border-top:1px solid var(--line)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:23px;margin:16px 0}.grid .card{margin:0}.callout{background:#e8f1ed;border-left:4px solid var(--teal);padding:17px 20px;border-radius:0 12px 12px 0;margin:20px 0}.callout p:last-child,.card p:last-child{margin-bottom:0}.question{display:block;margin:18px 0 7px;font-weight:650}.answer{width:100%;min-height:96px;border:1px solid #bcc7ca;border-radius:9px;background:white;color:var(--ink);padding:12px;resize:vertical}.answer.short{min-height:55px}.completion{display:flex;gap:10px;align-items:flex-start;margin-top:22px;font-size:14px;color:var(--muted)}.completion input{width:18px;height:18px;margin-top:4px;accent-color:var(--teal)}pre{margin:14px 0;background:var(--code);color:#e7f2f7;padding:20px;border-radius:12px;overflow:auto;font:14px/1.7 Consolas,"Liberation Mono",monospace;tab-size:4}code{font-family:Consolas,"Liberation Mono",monospace;font-size:.92em}p code,td code,li code,summary code{background:#edf0ed;padding:2px 5px;border-radius:4px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px}th{text-align:left;color:var(--teal);font-size:12px;text-transform:uppercase;letter-spacing:.04em}th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}ol,ul{padding-left:23px;margin:10px 0 18px}li{margin:7px 0}.steps{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}.steps span{background:white;border:1px solid var(--line);padding:8px 12px;border-radius:8px;font-size:13px}.step-no{color:var(--orange);font-weight:800;font-size:13px;margin-bottom:5px}details{background:var(--card);border:1px solid var(--line);padding:16px 20px;border-radius:12px;margin:12px 0}summary{cursor:pointer;font-weight:650}details[open] summary{margin-bottom:13px}.field{display:grid;gap:6px;margin:12px 0}.field input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #bcc7ca;background:white;color:var(--ink)}.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:15px 0}.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.metric{padding:18px 12px;background:#edf3ef;border-radius:12px}.metric strong{display:block;font-size:28px;line-height:1.25}.metric span{font-size:12px;color:var(--muted)}.error{color:#922f20;font-size:14px}.result-note{margin-top:16px;font-size:14px}.editor{width:100%;min-height:370px;resize:vertical;background:var(--code);color:#e7f2f7;border:1px solid #365069;border-radius:12px;padding:20px;font:14px/1.7 Consolas,"Liberation Mono",monospace;tab-size:4}.output{min-height:105px;max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}.notice{font-size:13px;color:var(--muted)}.status{font-size:13px;margin:8px 0;color:var(--muted)}footer{border-top:1px solid var(--line);padding-top:23px;margin-top:45px;color:var(--muted);font-size:12px}.mobile-tools{display:none}.save-status{font-size:12px;margin-top:12px;color:var(--muted)}.wide{grid-column:1/-1}
+:root{color-scheme:dark;--paper:#101a27;--card:#172435;--ink:#e7edf5;--muted:#abbbcc;--line:#344457;--blue:#93c7ff;--teal:#77d9c5;--orange:#f1a888;--code:#0a1420}
+button{background:var(--card)}.primary{color:#0c1b2b}.sidebar{background:#131f2e}.nav a:hover{background:#22374a}.callout{background:#17302f}.answer,.field input{background:#111d2c}p code,td code,li code,summary code{background:#25374b}.metric{background:#1a3439}.error{color:#ffb6a3}.editor{border-color:#45617d}.steps span{background:var(--card)}.lab-block{border-left:4px solid var(--orange)}.trace-current{border-left:4px solid var(--teal)}.timing{color:var(--orange);font-weight:750;font-size:13px}.trace-values td:first-child{font-family:Consolas,monospace}.trace-values td:nth-child(2){overflow-wrap:anywhere}
+@media(max-width:950px){.layout{grid-template-columns:210px minmax(0,1fr)}.sidebar{padding:24px 15px}main{padding:35px 28px}.grid{grid-template-columns:1fr}}
+@media(max-width:650px){.layout{display:block}.sidebar{position:relative;height:auto;padding:19px;border-right:0;border-bottom:1px solid var(--line)}.sidebar h2{margin-top:8px}.sidebar .nav{display:flex;overflow-x:auto;margin:15px 0 0;gap:4px}.nav a{white-space:nowrap;font-size:12px}.sidebar .sidebar-tools{display:none}main{padding:28px 19px 50px}.mobile-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}section{margin-top:30px}h2{font-size:24px}.card{padding:18px}.results{grid-template-columns:1fr}.metric strong{font-size:24px}pre,.editor{font-size:13px}}
+@media print{:root{color-scheme:light;--paper:white;--card:white;--ink:black;--muted:#444;--line:#ccc;--blue:#134d7a;--teal:#22594a;--code:#f1f1f1}body{background:white;color:black}.layout{display:block}.sidebar,.actions,.mobile-tools,.completion,button{display:none}main{padding:0;max-width:none}section{break-before:auto}.card,details{break-inside:avoid}.answer,.editor{border:1px solid #aaa;background:white;color:black}.callout,.metric,p code,td code,li code,summary code{background:#f1f1f1}.output,pre{white-space:pre-wrap;background:#f1f1f1;color:black}a{color:black;text-decoration:none}h1{font-size:32px}}
+
+.field select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#111d2c;color:var(--ink);font:inherit}.formula{font:16px/1.8 Consolas,monospace;overflow-wrap:anywhere}input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:3px}@media print{.field select{background:white;color:black}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" aria-label="Lesson navigation">
+<div class="brand">AI + ML / PYTHON</div>
+<p class="small"><a href="../index.html#sessions">Course homepage</a> · <a href="../Class06/index.html">Class 6</a></p>
+<h2>ML-based anomaly detection</h2>
+<p class="small">Class 7 · 2 hours</p>
+<nav class="nav" aria-label="Lesson sections">
+<a href="#features">Calculate two features</a>
+<a href="#novelty">Find the nearest usual case</a>
+<a href="#supervised">Compare labelled examples</a>
+<a href="#evaluation">Evaluate eight cases</a>
+<a href="#practice">Change the threshold</a>
+<a href="#explorers">Offline explorers</a>
+<a href="#workspace">Python workspace</a>
+</nav>
+<div class="sidebar-tools">
+<p class="small" id="progress-label">0 of 5 activities marked complete</p>
+<progress id="progress" max="5" value="0" aria-labelledby="progress-label"></progress>
+<button type="button" data-export>Export my answers</button>
+<button type="button" data-print>Print / save as PDF</button>
+<p class="save-status" id="save-status" role="status">Checking local saving…</p>
+</div>
+</aside>
+<main>
+<header id="start">
+<p class="small"><a href="../index.html#sessions">Course homepage</a> / Class 7</p>
+<h1>Which example is this flow closest to?</h1>
+<p class="lead">Calculate two features from a fictional network-flow record, scale them, and use distance to make a prediction. Then check the prediction against supplied labels.</p>
+<details>
+<summary>Two-hour class plan</summary>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Minutes</th><th scope="col">Activity</th></tr></thead>
+<tbody>
+<tr><td>0–15</td><td>Recall flags and review labels. Turn duration, packet count and bytes into two features.</td></tr>
+<tr><td>15–40</td><td>Scale the usual reference, calculate distances and resolve a tie.</td></tr>
+<tr><td>40–55</td><td>Compare usual-reference novelty with classification from labelled neighbours.</td></tr>
+<tr><td>55–60</td><td>Break</td></tr>
+<tr><td>60–80</td><td>Trace both predictions in Python and check the fitted scale.</td></tr>
+<tr><td>80–95</td><td>Evaluate both methods on the same eight reviewed cases.</td></tr>
+<tr><td>95–113</td><td>Change one threshold, predict the new counts, then run the comparison.</td></tr>
+<tr><td>113–120</td><td>Explain what a reviewer would check and export your work.</td></tr>
+</tbody>
+</table></div>
+</details>
+<div class="mobile-tools"><button type="button" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div>
+</header>
+
+<section id="features">
+<h2>Turn a raw record into two features</h2>
+<p>A packet is a unit of network data. A flow record summarises a group of packets over a defined conversation or time interval. Here the records are supplied as fictional summaries with three fields. Compare records generated under similar counting rules.</p>
+<p>The first query lasts <strong>10 seconds</strong> and contains <strong>150 packets</strong> totalling <strong>30,000 bytes</strong>. Calculate the following features in this order.</p>
+<ol>
+<li><strong>Packet rate.</strong> Divide packets by seconds. The rate is <code>150 / 10 = 15</code> packets per second.</li>
+<li><strong>Mean packet size.</strong> Divide total bytes by packets. The mean is <code>30,000 / 150 = 200</code> bytes per packet.</li>
+</ol>
+<p>Write the result as <code>[15, 200]</code>. Duration and packet count both need to be positive so each division is defined. These two features describe rate and average size. A reviewer would need other information to see the sequence or timing of individual packets.</p>
+<label class="question" for="features-answer">A 20-second flow contains 300 packets and 60,000 bytes. Calculate both features and explain what is lost when you keep only these two ratios.</label>
+<textarea class="answer" id="features-answer" data-answer="features-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="features"> I can turn a flow summary into two features.</label>
+</section>
+
+<section id="novelty">
+<h2>Scale the features and find the nearest usual case</h2>
+<p>Class 6 compared a value with a fitted mean and spread. Here we store four representative usual examples and compare the query with each of them. This is <strong>instance-based novelty detection</strong>. A large nearest distance prompts review.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Usual reference</th><th scope="col">Packets per second</th><th scope="col">Bytes per packet</th><th scope="col">Scaled pair</th></tr></thead>
+<tbody>
+<tr><th scope="row">N1</th><td>10</td><td>100</td><td>[0, 0]</td></tr>
+<tr><th scope="row">N2</th><td>20</td><td>100</td><td>[1, 0]</td></tr>
+<tr><th scope="row">N3</th><td>10</td><td>300</td><td>[0, 1]</td></tr>
+<tr><th scope="row">N4</th><td>20</td><td>300</td><td>[1, 1]</td></tr>
+</tbody>
+</table></div>
+<p>The two columns have different units. Use <strong>min–max scaling</strong> so each spans 0 to 1 across the usual reference. The packet rate has minimum 10 and range 20 − 10 = 10. Mean packet size has minimum 100 and range 300 − 100 = 200. Use those same fitted values to scale the query.</p>
+<p class="formula">scaled value = (value − reference minimum) / reference range</p>
+<p>The query <code>[15, 200]</code> becomes <code>[(15 − 10) / 10, (200 − 100) / 200] = [0.5, 0.5]</code>. A new point can fall outside the reference range. Keep those scaled values so the distance still reflects how far outside the range the query lies. If a reference feature has zero range, the classroom program reports that the scale is undefined.</p>
+<p>To measure <strong>Euclidean distance</strong>, square each coordinate difference, add the squares and take the square root. The distance from <code>[0.5, 0.5]</code> to N1 is <code>√(0.5² + 0.5²) ≈ 0.7071</code>. All four corners are equally far away. The program keeps the first row when distances tie. It flags only when distance is strictly greater than 0.75, so this query has no flag.</p>
+<label class="question" for="novelty-answer">Calculate the distance from the scaled query to N2 and explain why the program still reports N1.</label>
+<textarea class="answer" id="novelty-answer" data-answer="novelty-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="novelty"> I can scale a query and explain how the nearest usual case is chosen.</label>
+</section>
+
+<section id="supervised">
+<h2>Compare with a classifier that uses labels</h2>
+<p>A supervised one-nearest-neighbour classifier returns the label of the closest stored training row. Its training table has the same four usual examples, named T1–T4, plus two examples labelled <strong>Attack</strong>. T5 is <code>[40, 100]</code> and T6 is <code>[20, 500]</code>. Those additional rows change the fitted ranges to 30 and 400. The minima stay at 10 and 100.</p>
+<p>The first query <code>[15, 200]</code> now scales to <code>[1/6, 1/4]</code>. Its closest row is T1 after breaking a tie with T3, so the classifier predicts <strong>Usual</strong>. The classifier uses the nearest label even when the closest row is far away. The novelty cutoff belongs to the usual-reference method.</p>
+<h3>Check the scale and two predictions in Python</h3>
+<pre data-executable="true"><code>flow = {"duration": 10, "packets": 150, "bytes": 30000}
+rate = flow["packets"] / flow["duration"]
+size = flow["bytes"] / flow["packets"]
+for rate_range, size_range in [(10, 200), (30, 400)]:
+    scaled = [(rate - 10) / rate_range, (size - 100) / size_range]
+    distance_to_first = (scaled[0] ** 2 + scaled[1] ** 2) ** 0.5
+    print(scaled, round(distance_to_first, 6))</code></pre>
+<ol>
+<li>Run the checkpoint. Both first rows are at <code>[0, 0]</code> in their own scales. Compare the two printed distances.</li>
+<li>Open the <a href="#workspace">Python workspace</a> and load <strong>Flow novelty</strong>. Find where it fits the scale from the reference rows and then scores the query. Run the default example.</li>
+<li>Load <strong>Supervised flows</strong> and run it. Find the line where the nearest row's label becomes the prediction. Keep the query unchanged.</li>
+</ol>
+<label class="question" for="supervised-answer">Record the nearest row and distance from each program. Which program uses training labels to predict? Why do the distances use different scales?</label>
+<textarea class="answer" id="supervised-answer" data-answer="supervised-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="supervised"> I checked both methods in Python and can explain what each predicts.</label>
+</section>
+
+<section id="evaluation">
+<h2>Evaluate both methods on eight reviewed cases</h2>
+<p>Use the following fictional cases to compare predictions with supplied review labels. The table gives the nearest usual-reference distance, already calculated on the novelty scale. The review labels enter the error counts after predictions have been made.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Case</th><th scope="col">Feature pair</th><th scope="col">Nearest usual distance</th><th scope="col">Review label</th></tr></thead>
+<tbody>
+<tr><th scope="row">A</th><td>[10, 100]</td><td>0</td><td>Usual</td></tr>
+<tr><th scope="row">B</th><td>[20, 300]</td><td>0</td><td>Usual</td></tr>
+<tr><th scope="row">C</th><td>[15, 200]</td><td>√0.5</td><td>Usual</td></tr>
+<tr><th scope="row">D</th><td>[40, 100]</td><td>2</td><td>Attack</td></tr>
+<tr><th scope="row">E</th><td>[10, 700]</td><td>2</td><td>Attack</td></tr>
+<tr><th scope="row">F</th><td>[25, 100]</td><td>0.5</td><td>Usual</td></tr>
+<tr><th scope="row">G</th><td>[20, 500]</td><td>1</td><td>Attack</td></tr>
+<tr><th scope="row">H</th><td>[12, 100]</td><td>0.2</td><td>Attack</td></tr>
+</tbody>
+</table></div>
+<p>At threshold 0.75, novelty flags D, E and G. All three flags match the review labels. H is a miss. That gives TP = 3, FP = 0, FN = 1 and TN = 4. Precision is <code>3 / 3 = 1</code> and recall is <code>3 / 4 = 0.75</code>.</p>
+<p>Run <strong>Flow evaluation</strong> to check both reports. Their default counts agree on these eight cases. Some feature pairs were deliberately chosen to match training rows so you can trace them by hand. Use fresh, representative examples to compare performance after fixing the settings.</p>
+<label class="question" for="evaluation-answer">Which reviewed case do both methods miss? Name a kind of information a reviewer could check beyond packet rate and mean packet size.</label>
+<textarea class="answer" id="evaluation-answer" data-answer="evaluation-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="evaluation"> I can explain how the supplied labels are used to count detection errors.</label>
+</section>
+
+<section id="practice">
+<h2>Change only the novelty threshold</h2>
+<ol>
+<li>For G, scale <code>[20, 500]</code> using the usual reference, then calculate the distance to N4. Use the table to check whether any other usual row is closer.</li>
+<li>Raise the novelty threshold from 0.75 to 1. Predict which flag changes and recalculate the four counts, precision and recall.</li>
+<li>Change only <code>threshold = 1</code> in <strong>Flow evaluation</strong> and rerun both reports. You can also compare both methods in the <a href="#explorers">offline comparison bench</a>. Explain why the supervised prediction for G stays the same.</li>
+</ol>
+<p><strong>Supported route</strong> Use the prepared usual ranges 10 and 200 to start G’s two scaling calculations. Mark G’s distance and the threshold on a number line before counting errors.</p>
+<label class="question" for="practice-answer">Show G’s scaled pair and distance, the changed flag and counts, and your Python or explorer check.</label>
+<textarea class="answer" id="practice-answer" data-answer="practice-answer"></textarea>
+<p>An intrusion detection system can surface events for review. For example, if a flow is flagged during a scheduled backup, a reviewer can check the backup schedule and related service logs before deciding how to respond.</p>
+<label class="question" for="exit-answer">Why might a legitimate backup get a novelty flag? What evidence would you check before treating the flag as an incident?</label>
+<textarea class="answer" id="exit-answer" data-answer="exit-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="practice"> I changed one setting and explained its effect on the two reports.</label>
+<details><summary>30-minute self-study</summary>
+<p>Spend ten minutes predicting both reports at novelty threshold 0.5, ten minutes checking them in Python or the offline bench, and ten minutes explaining what happens to C and F and how the change affects precision and recall.</p>
+<label class="question" for="homework-answer">Record the counts and fractions for both methods, and explain the boundary case.</label>
+<textarea class="answer" id="homework-answer" data-answer="homework-answer"></textarea>
+</details>
+<div class="actions"><button type="button" class="primary" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div>
+<p class="status" id="export-status" role="status"></p>
+</section>
+
+<section id="explorers">
+<h2>Check your hand calculations offline</h2>
+<div class="card"><h3>Offline fictional-flow explorer</h3><p>Choose a method and enter one already-aggregated fictional record. Novelty always uses N1–N4; supervised always uses T1–T6. Each method fits its own scale on that fixed training set. Controls do not execute or modify Python.</p><div class="grid"><div><div class="field"><label for="detector-method">Detection method</label><select id="detector-method" data-persist><option value="novelty" selected>Novelty — closest usual-reference distance</option><option value="supervised">Supervised — nearest training label</option></select></div><div class="field"><label for="duration-seconds">Duration in seconds — positive</label><input id="duration-seconds" type="number" min="0" step="any" value="10" data-persist></div><div class="field"><label for="packet-count">Packet count — positive integer</label><input id="packet-count" type="number" min="1" step="1" value="150" data-persist></div></div><div><div class="field"><label for="byte-count">Total byte count — nonnegative integer</label><input id="byte-count" type="number" min="0" step="1" value="30000" data-persist></div><div class="field"><label for="novelty-threshold">Novelty distance threshold — nonnegative</label><input id="novelty-threshold" type="number" min="0" step="any" value="0.75" data-persist></div><p class="small">The threshold is used only by novelty detection. Supervised uses its nearest training label and has no reject/threshold policy here.</p></div></div><div class="actions"><button type="button" class="primary" id="inspect">Engineer features and compare</button></div><p class="error" id="detector-error" role="alert"></p><p class="status" id="detector-status" role="status">Predict both features, scale and nearest example before calculating.</p><div id="detector-result" hidden><div class="results"><div class="metric"><strong id="rate-result"></strong><span>packets per second</span></div><div class="metric"><strong id="size-result"></strong><span>mean bytes per packet</span></div><div class="metric"><strong id="distance-result"></strong><span>nearest distance in this fitted scale</span></div></div><p class="result-note" id="scale-note"></p><p class="result-note" id="nearest-note"></p><div class="table-wrap"><table><thead><tr><th>Stored row</th><th>Raw feature vector</th><th>Scaled vector</th><th>Distance to query</th><th>Training role/label</th></tr></thead><tbody id="neighbour-rows"></tbody></table></div><p class="result-note" id="prediction-note"></p><p class="notice">Displays round to six decimals; comparisons use full precision. Ties keep the first row. Distances use each model's own scale and are not attack probabilities. Queries are never added to fitting and are not clipped.</p></div></div>
+<div class="card"><h3>Offline fixed-case comparison bench</h3><p>This bench uses the eight feature snapshots and labels in the evaluation section. It has its own method/threshold settings; changing the flow explorer does not change the comparison set. Viewing labels while trying thresholds is practice/tuning.</p><div class="grid"><div class="field"><label for="evaluation-method">Method for labelled comparison</label><select id="evaluation-method" data-persist><option value="novelty" selected>Novelty — N1–N4</option><option value="supervised">Supervised — T1–T6</option></select></div><div class="field"><label for="evaluation-threshold">Novelty threshold for fixed cases</label><input id="evaluation-threshold" type="number" min="0" step="any" value="0.75" data-persist></div></div><div class="actions"><button type="button" class="primary" id="evaluate-cases">Compare fixed labelled cases</button></div><p class="error" id="evaluation-error" role="alert"></p><p class="status" id="evaluation-status" role="status">Predict the four counts before evaluating.</p><div id="evaluation-result" hidden><div class="table-wrap"><table><thead><tr><th>Case</th><th>Features</th><th>Nearest row</th><th>Distance</th><th>Predicted attack/flag?</th><th>Actual attack?</th><th>Outcome</th></tr></thead><tbody id="case-rows"></tbody></table></div><p class="result-note" id="counts-note"></p><div class="table-wrap"><table><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody id="metric-rows"></tbody></table></div><p class="notice">Zero metric denominators are undefined. These synthetic cases do not establish performance on a real network. Labels enter comparison counts, not preprocessing or query features.</p></div></div>
+</section>
+<section id="workspace"><h2>Your Python workspace.</h2><p><a href="../TL09/flow_novelty.py" download>Download core novelty detector</a> · <a href="../TL09/supervised_flows.py" download>Download guided classifier</a> · <a href="../TL09/flow_evaluation.py" download>Download guided evaluation</a></p><p><strong>Online:</strong> choose and Load example into editor, then Load Python, wait for Ready, and Run code. You can replace the editor with a short runnable stage. Loading an example and loading the runtime are separate actions.</p><p><strong>Offline:</strong> use local Python 3 in IDLE, Run → Run Module (F5), or a configured terminal in the program's folder, such as <code>python flow_novelty.py</code>. The files use built-ins only.</p><div class="field"><label for="example-choice">Choose a complete example</label><select id="example-choice" data-persist><option value="flow_novelty.py">Flow novelty — core</option><option value="supervised_flows.py">Supervised flows — guided classifier</option><option value="flow_evaluation.py">Flow evaluation — guided reports</option></select></div><p class="notice">Loading replaces editor text. Download changes first. Undo restores the text before the latest example load only while this page stays open.</p><div class="actions"><button type="button" id="load-example">Load example into editor</button><button type="button" id="undo-example" disabled>Undo last example load</button></div><p class="status" id="example-status" role="status">Editor starts with the core novelty detector, or your saved code.</p><label class="question" for="code-editor">Your editable Python code</label><textarea id="code-editor" class="editor" spellcheck="false" autocapitalize="off" autocomplete="off">&quot;&quot;&quot;TL9: nearest-normal-neighbour novelty detection on fictional flow records.
+
+Features: packets/second and bytes/packet. Fit min/max ranges on reference only.
+Queries can scale outside 0..1; never clip them. Strict distance &gt; threshold flags.
+Store normal exemplars: instance-based learning, not an optimised neural model.
+Positive duration/packets are needed; missing features or constant fitted axes
+give no classification. Use finite valid records and a nonnegative threshold.
+Python 3; built-ins only. These records do not capture or inspect a real network.
+&quot;&quot;&quot;
+
+reference_flows = [
+    {&quot;name&quot;: &quot;N1&quot;, &quot;duration&quot;: 10, &quot;packets&quot;: 100, &quot;bytes&quot;: 10000},
+    {&quot;name&quot;: &quot;N2&quot;, &quot;duration&quot;: 10, &quot;packets&quot;: 200, &quot;bytes&quot;: 20000},
+    {&quot;name&quot;: &quot;N3&quot;, &quot;duration&quot;: 10, &quot;packets&quot;: 100, &quot;bytes&quot;: 30000},
+    {&quot;name&quot;: &quot;N4&quot;, &quot;duration&quot;: 10, &quot;packets&quot;: 200, &quot;bytes&quot;: 60000},
+]
+query = {&quot;duration&quot;: 10, &quot;packets&quot;: 150, &quot;bytes&quot;: 30000}
+threshold = 0.75
+
+
+def flow_features(flow):
+    if flow[&quot;duration&quot;] &lt;= 0 or flow[&quot;packets&quot;] &lt;= 0:
+        return None
+    return [flow[&quot;packets&quot;] / flow[&quot;duration&quot;], flow[&quot;bytes&quot;] / flow[&quot;packets&quot;]]
+
+
+def fit_scale(vectors):
+    if len(vectors) == 0:
+        return None
+    rates = []
+    sizes = []
+    for vector in vectors:
+        rates.append(vector[0])
+        sizes.append(vector[1])
+    minimum = [min(rates), min(sizes)]
+    ranges = [max(rates) - min(rates), max(sizes) - min(sizes)]
+    if ranges[0] == 0 or ranges[1] == 0:
+        return None
+    return {&quot;minimum&quot;: minimum, &quot;ranges&quot;: ranges}
+
+
+def scale_vector(vector, model):
+    return [(vector[0] - model[&quot;minimum&quot;][0]) / model[&quot;ranges&quot;][0],
+            (vector[1] - model[&quot;minimum&quot;][1]) / model[&quot;ranges&quot;][1]]
+
+
+def nearest_neighbour(vector, references):
+    best = None
+    for reference in references:
+        difference_rate = vector[0] - reference[&quot;vector&quot;][0]
+        difference_size = vector[1] - reference[&quot;vector&quot;][1]
+        distance = (difference_rate ** 2 + difference_size ** 2) ** 0.5
+        if best is None or distance &lt; best[&quot;distance&quot;]:
+            best = {&quot;name&quot;: reference[&quot;name&quot;], &quot;distance&quot;: distance}
+    return best
+
+
+reference_vectors = []
+for flow in reference_flows:
+    reference_vectors.append(flow_features(flow))
+model = None
+if None not in reference_vectors:
+    model = fit_scale(reference_vectors)
+features = flow_features(query)
+scaled_query = None
+nearest = None
+flag = None
+if model is None or features is None:
+    print(&quot;No classification: unavailable features or undefined reference scale.&quot;)
+else:
+    scaled_references = []
+    for index in range(len(reference_flows)):
+        scaled_references.append({&quot;name&quot;: reference_flows[index][&quot;name&quot;],
+                                  &quot;vector&quot;: scale_vector(reference_vectors[index], model)})
+    scaled_query = scale_vector(features, model)
+    nearest = nearest_neighbour(scaled_query, scaled_references)
+    flag = nearest[&quot;distance&quot;] &gt; threshold
+    print(&quot;Query features [packets/s, bytes/packet]:&quot;, features)
+    print(&quot;Fitted minimums:&quot;, model[&quot;minimum&quot;], &quot;ranges:&quot;, model[&quot;ranges&quot;])
+    print(&quot;Scaled query:&quot;, scaled_query)
+    print(&quot;Nearest usual reference:&quot;, nearest[&quot;name&quot;])
+    print(&quot;Distance:&quot;, round(nearest[&quot;distance&quot;], 6), &quot;| Flag:&quot;, flag)
+print(&quot;A novel flow is not necessarily an attack; context and review determine meaning.&quot;)
+</textarea><div class="actions"><button type="button" id="load-python">Load Python (internet required)</button><button type="button" class="primary" id="run-python" disabled>Run code</button><button type="button" id="stop-python" disabled>Stop / reset Python</button><button type="button" id="download-code">Download my code</button></div><p class="status" id="python-status" role="status">Python is not loaded. Editing and downloading work offline.</p><pre class="output" id="python-output" aria-label="Python output" aria-live="polite">Your Python output will appear here.</pre><p class="notice">Each Run uses fresh Python variables. Stop / reset discards the runtime; load it again before running. Browser saving may be restricted, so export answers and download final code before closing.</p></section>
+<footer><p><a href="../Class06/index.html">← Class 6</a> · <a href="../index.html#sessions">Course homepage</a></p><p>Read more in the original <a href="../TL09/index.html">ML-based anomaly detection lesson</a>.</p></footer>
+</main>
+</div>
+<script type="application/json" id="python-examples">{"flow_novelty.py": "\"\"\"TL9: nearest-normal-neighbour novelty detection on fictional flow records.\n\nFeatures: packets/second and bytes/packet. Fit min/max ranges on reference only.\nQueries can scale outside 0..1; never clip them. Strict distance > threshold flags.\nStore normal exemplars: instance-based learning, not an optimised neural model.\nPositive duration/packets are needed; missing features or constant fitted axes\ngive no classification. Use finite valid records and a nonnegative threshold.\nPython 3; built-ins only. These records do not capture or inspect a real network.\n\"\"\"\n\nreference_flows = [\n    {\"name\": \"N1\", \"duration\": 10, \"packets\": 100, \"bytes\": 10000},\n    {\"name\": \"N2\", \"duration\": 10, \"packets\": 200, \"bytes\": 20000},\n    {\"name\": \"N3\", \"duration\": 10, \"packets\": 100, \"bytes\": 30000},\n    {\"name\": \"N4\", \"duration\": 10, \"packets\": 200, \"bytes\": 60000},\n]\nquery = {\"duration\": 10, \"packets\": 150, \"bytes\": 30000}\nthreshold = 0.75\n\n\ndef flow_features(flow):\n    if flow[\"duration\"] \u003c= 0 or flow[\"packets\"] \u003c= 0:\n        return None\n    return [flow[\"packets\"] / flow[\"duration\"], flow[\"bytes\"] / flow[\"packets\"]]\n\n\ndef fit_scale(vectors):\n    if len(vectors) == 0:\n        return None\n    rates = []\n    sizes = []\n    for vector in vectors:\n        rates.append(vector[0])\n        sizes.append(vector[1])\n    minimum = [min(rates), min(sizes)]\n    ranges = [max(rates) - min(rates), max(sizes) - min(sizes)]\n    if ranges[0] == 0 or ranges[1] == 0:\n        return None\n    return {\"minimum\": minimum, \"ranges\": ranges}\n\n\ndef scale_vector(vector, model):\n    return [(vector[0] - model[\"minimum\"][0]) / model[\"ranges\"][0],\n            (vector[1] - model[\"minimum\"][1]) / model[\"ranges\"][1]]\n\n\ndef nearest_neighbour(vector, references):\n    best = None\n    for reference in references:\n        difference_rate = vector[0] - reference[\"vector\"][0]\n        difference_size = vector[1] - reference[\"vector\"][1]\n        distance = (difference_rate ** 2 + difference_size ** 2) ** 0.5\n        if best is None or distance \u003c best[\"distance\"]:\n            best = {\"name\": reference[\"name\"], \"distance\": distance}\n    return best\n\n\nreference_vectors = []\nfor flow in reference_flows:\n    reference_vectors.append(flow_features(flow))\nmodel = None\nif None not in reference_vectors:\n    model = fit_scale(reference_vectors)\nfeatures = flow_features(query)\nscaled_query = None\nnearest = None\nflag = None\nif model is None or features is None:\n    print(\"No classification: unavailable features or undefined reference scale.\")\nelse:\n    scaled_references = []\n    for index in range(len(reference_flows)):\n        scaled_references.append({\"name\": reference_flows[index][\"name\"],\n                                  \"vector\": scale_vector(reference_vectors[index], model)})\n    scaled_query = scale_vector(features, model)\n    nearest = nearest_neighbour(scaled_query, scaled_references)\n    flag = nearest[\"distance\"] > threshold\n    print(\"Query features [packets/s, bytes/packet]:\", features)\n    print(\"Fitted minimums:\", model[\"minimum\"], \"ranges:\", model[\"ranges\"])\n    print(\"Scaled query:\", scaled_query)\n    print(\"Nearest usual reference:\", nearest[\"name\"])\n    print(\"Distance:\", round(nearest[\"distance\"], 6), \"| Flag:\", flag)\nprint(\"A novel flow is not necessarily an attack; context and review determine meaning.\")\n", "supervised_flows.py": "\"\"\"TL9 guided supervised 1-nearest-neighbour classifier.\n\nRetain labelled training exemplars; fit scale using that training set only.\nThe nearest training label is the prediction, even for distant queries.\nDistance is not an attack probability. Ties retain the first training row.\nPositive duration/packets and varying fitted axes are required.\nFinite fictional inputs; Python 3, built-ins only. No live network operations.\n\"\"\"\n\ntraining_flows = [\n    {\"name\": \"T1\", \"duration\": 10, \"packets\": 100, \"bytes\": 10000, \"attack\": False},\n    {\"name\": \"T2\", \"duration\": 10, \"packets\": 200, \"bytes\": 20000, \"attack\": False},\n    {\"name\": \"T3\", \"duration\": 10, \"packets\": 100, \"bytes\": 30000, \"attack\": False},\n    {\"name\": \"T4\", \"duration\": 10, \"packets\": 200, \"bytes\": 60000, \"attack\": False},\n    {\"name\": \"T5\", \"duration\": 10, \"packets\": 400, \"bytes\": 40000, \"attack\": True},\n    {\"name\": \"T6\", \"duration\": 10, \"packets\": 200, \"bytes\": 100000, \"attack\": True},\n]\nquery = {\"duration\": 10, \"packets\": 150, \"bytes\": 30000}\n\n\ndef flow_features(flow):\n    if flow[\"duration\"] \u003c= 0 or flow[\"packets\"] \u003c= 0:\n        return None\n    return [flow[\"packets\"] / flow[\"duration\"], flow[\"bytes\"] / flow[\"packets\"]]\n\n\ndef fit_scale(vectors):\n    if len(vectors) == 0:\n        return None\n    rates = []\n    sizes = []\n    for vector in vectors:\n        rates.append(vector[0])\n        sizes.append(vector[1])\n    minimum = [min(rates), min(sizes)]\n    ranges = [max(rates) - min(rates), max(sizes) - min(sizes)]\n    if ranges[0] == 0 or ranges[1] == 0:\n        return None\n    return {\"minimum\": minimum, \"ranges\": ranges}\n\n\ndef scale_vector(vector, model):\n    return [(vector[0] - model[\"minimum\"][0]) / model[\"ranges\"][0],\n            (vector[1] - model[\"minimum\"][1]) / model[\"ranges\"][1]]\n\n\ndef nearest_label(vector, training):\n    best = None\n    for row in training:\n        difference_rate = vector[0] - row[\"vector\"][0]\n        difference_size = vector[1] - row[\"vector\"][1]\n        distance = (difference_rate ** 2 + difference_size ** 2) ** 0.5\n        if best is None or distance \u003c best[\"distance\"]:\n            best = {\"name\": row[\"name\"], \"distance\": distance, \"attack\": row[\"attack\"]}\n    return best\n\n\ntraining_vectors = []\nfor flow in training_flows:\n    training_vectors.append(flow_features(flow))\nmodel = None\nif None not in training_vectors:\n    model = fit_scale(training_vectors)\nfeatures = flow_features(query)\nnearest = None\nprediction = None\nscaled_query = None\nif model is None or features is None:\n    print(\"No classification: unavailable features or undefined training scale.\")\nelse:\n    training = []\n    for index in range(len(training_flows)):\n        row = training_flows[index]\n        training.append({\"name\": row[\"name\"], \"attack\": row[\"attack\"],\n                         \"vector\": scale_vector(training_vectors[index], model)})\n    scaled_query = scale_vector(features, model)\n    nearest = nearest_label(scaled_query, training)\n    prediction = nearest[\"attack\"]\n    print(\"Query features:\", features, \"| Scaled:\", scaled_query)\n    print(\"Training minimums:\", model[\"minimum\"], \"ranges:\", model[\"ranges\"])\n    print(\"Nearest labelled row:\", nearest[\"name\"], \"| Distance:\", round(nearest[\"distance\"], 6))\n    print(\"Predicted attack label:\", prediction)\nprint(\"Stored labels drive supervised prediction; held-out actual labels evaluate it.\")\n", "flow_evaluation.py": "\"\"\"TL9 guided evaluation of both detectors on fixed engineered-feature snapshots.\n\nEach vector is [packets/s, bytes/packet], derived as in the two raw-flow programs.\nFit each scale on its own reference/training vectors, never evaluation cases.\nNovelty uses normal-reference distance > threshold. Supervised uses nearest label.\nChanging thresholds on this tiny labelled set is practice, not unbiased final testing.\nPython 3; built-ins only. These labels and records are fictional.\n\"\"\"\n\nnormal_reference = [\n    {\"name\": \"N1\", \"vector\": [10, 100], \"attack\": False},\n    {\"name\": \"N2\", \"vector\": [20, 100], \"attack\": False},\n    {\"name\": \"N3\", \"vector\": [10, 300], \"attack\": False},\n    {\"name\": \"N4\", \"vector\": [20, 300], \"attack\": False},\n]\nlabelled_training = [\n    {\"name\": \"T1\", \"vector\": [10, 100], \"attack\": False},\n    {\"name\": \"T2\", \"vector\": [20, 100], \"attack\": False},\n    {\"name\": \"T3\", \"vector\": [10, 300], \"attack\": False},\n    {\"name\": \"T4\", \"vector\": [20, 300], \"attack\": False},\n    {\"name\": \"T5\", \"vector\": [40, 100], \"attack\": True},\n    {\"name\": \"T6\", \"vector\": [20, 500], \"attack\": True},\n]\ncases = [\n    {\"name\": \"A\", \"vector\": [10, 100], \"actual\": False},\n    {\"name\": \"B\", \"vector\": [20, 300], \"actual\": False},\n    {\"name\": \"C\", \"vector\": [15, 200], \"actual\": False},\n    {\"name\": \"D\", \"vector\": [40, 100], \"actual\": True},\n    {\"name\": \"E\", \"vector\": [10, 700], \"actual\": True},\n    {\"name\": \"F\", \"vector\": [25, 100], \"actual\": False},\n    {\"name\": \"G\", \"vector\": [20, 500], \"actual\": True},\n    {\"name\": \"H\", \"vector\": [12, 100], \"actual\": True},\n]\nthreshold = 0.75\n\n\ndef fit_scale(vectors):\n    if len(vectors) == 0:\n        return None\n    rates = []\n    sizes = []\n    for vector in vectors:\n        rates.append(vector[0])\n        sizes.append(vector[1])\n    minimum = [min(rates), min(sizes)]\n    ranges = [max(rates) - min(rates), max(sizes) - min(sizes)]\n    if ranges[0] == 0 or ranges[1] == 0:\n        return None\n    return {\"minimum\": minimum, \"ranges\": ranges}\n\n\ndef scale_vector(vector, model):\n    return [(vector[0] - model[\"minimum\"][0]) / model[\"ranges\"][0],\n            (vector[1] - model[\"minimum\"][1]) / model[\"ranges\"][1]]\n\n\ndef nearest_label(vector, training):\n    best = None\n    for row in training:\n        distance = ((vector[0] - row[\"vector\"][0]) ** 2\n                    + (vector[1] - row[\"vector\"][1]) ** 2) ** 0.5\n        if best is None or distance \u003c best[\"distance\"]:\n            best = {\"name\": row[\"name\"], \"distance\": distance, \"attack\": row[\"attack\"]}\n    return best\n\n\ndef safe_ratio(numerator, denominator):\n    if denominator == 0:\n        return None\n    return numerator / denominator\n\n\ndef evaluate(reference, method, cutoff):\n    vectors = []\n    for row in reference:\n        vectors.append(row[\"vector\"])\n    model = fit_scale(vectors)\n    if model is None:\n        return {\"model\": None, \"rows\": [], \"counts\": None, \"metrics\": None}\n    training = []\n    for row in reference:\n        training.append({\"name\": row[\"name\"], \"attack\": row[\"attack\"],\n                         \"vector\": scale_vector(row[\"vector\"], model)})\n    counts = {\"TP\": 0, \"FP\": 0, \"FN\": 0, \"TN\": 0}\n    rows = []\n    for case in cases:\n        nearest = nearest_label(scale_vector(case[\"vector\"], model), training)\n        if method == \"novelty\":\n            flag = nearest[\"distance\"] > cutoff\n        else:\n            flag = nearest[\"attack\"]\n        if flag:\n            outcome = \"TP\" if case[\"actual\"] else \"FP\"\n        else:\n            outcome = \"FN\" if case[\"actual\"] else \"TN\"\n        counts[outcome] = counts[outcome] + 1\n        rows.append({\"name\": case[\"name\"], \"flag\": flag, \"nearest\": nearest, \"outcome\": outcome})\n    tp, fp, fn, tn = counts[\"TP\"], counts[\"FP\"], counts[\"FN\"], counts[\"TN\"]\n    metrics = {\"precision\": safe_ratio(tp, tp + fp), \"recall\": safe_ratio(tp, tp + fn),\n               \"false_positive_rate\": safe_ratio(fp, fp + tn), \"accuracy\": safe_ratio(tp + tn, tp + fp + fn + tn),\n               \"f1\": safe_ratio(2 * tp, 2 * tp + fp + fn)}\n    return {\"model\": model, \"rows\": rows, \"counts\": counts, \"metrics\": metrics}\n\n\nreports = {\"novelty\": evaluate(normal_reference, \"novelty\", threshold),\n           \"supervised\": evaluate(labelled_training, \"supervised\", threshold)}\nfor method in reports:\n    report = reports[method]\n    print(method, \"| Counts:\", report[\"counts\"], \"| Metrics:\", report[\"metrics\"])\n    for row in report[\"rows\"]:\n        print(row[\"name\"], \"| Flag:\", row[\"flag\"], \"| Nearest:\", row[\"nearest\"][\"name\"], \"|\", row[\"outcome\"])\nprint(\"Matching counts in this tiny set do not establish equal general performance.\")\n"}</script>
+<script>"use strict";
+const byId=id=>document.getElementById(id);
+const storageKey="aptech-ai-ml-class07-v1";
+const answerFields=Array.from(document.querySelectorAll("[data-answer]"));
+const completions=Array.from(document.querySelectorAll("[data-complete]"));
+const persisted=Array.from(document.querySelectorAll("[data-persist]"));
+const examples=JSON.parse(byId("python-examples").textContent);
+let canSave=true,undoCode=null;
+function updateProgress(){const count=completions.filter(field=>field.checked).length;byId("progress").max=completions.length;byId("progress").value=count;byId("progress-label").textContent=count+" of "+completions.length+" activities marked complete";}
+function state(){return {answers:Object.fromEntries(answerFields.map(field=>[field.dataset.answer,field.value])),completed:Object.fromEntries(completions.map(field=>[field.dataset.complete,field.checked])),inputs:Object.fromEntries(persisted.map(field=>[field.id,field.value])),code:byId("code-editor").value};}
+function save(){updateProgress();if(!canSave)return;try{localStorage.setItem(storageKey,JSON.stringify(state()));byId("save-status").textContent="Saved in this browser. Export to keep a portable copy.";}catch(error){canSave=false;byId("save-status").textContent="Browser saving unavailable. Export before closing.";}}
+try{const probe=storageKey+"-probe";localStorage.setItem(probe,"1");localStorage.removeItem(probe);const previous=JSON.parse(localStorage.getItem(storageKey)||"null");if(previous){answerFields.forEach(field=>{if(typeof previous.answers?.[field.dataset.answer]==="string")field.value=previous.answers[field.dataset.answer];});completions.forEach(field=>{field.checked=previous.completed?.[field.dataset.complete]===true;});persisted.forEach(field=>{if(typeof previous.inputs?.[field.id]==="string")field.value=previous.inputs[field.id];});if(typeof previous.code==="string")byId("code-editor").value=previous.code;}byId("save-status").textContent="Answers save in this browser. Export before changing devices.";}catch(error){canSave=false;byId("save-status").textContent="Browser saving unavailable. Export before closing.";}
+[...answerFields,byId("code-editor")].forEach(field=>field.addEventListener("input",save));completions.forEach(field=>field.addEventListener("change",save));updateProgress();
+function download(filename,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const link=document.createElement("a");link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+document.querySelectorAll("[data-export]").forEach(button=>button.addEventListener("click",()=>{const lines=["CLASS 7 — MY ANSWERS","Exported: "+new Date().toLocaleString(),""];answerFields.forEach(field=>{const label=document.querySelector('label[for="'+field.id+'"]');lines.push(label?label.textContent.trim():field.dataset.answer,field.value.trim()||"[Not answered]","");});lines.push("PYTHON EDITOR",byId("code-editor").value,"","FLOW AND MODEL INPUTS");persisted.forEach(field=>{const label=document.querySelector('label[for="'+field.id+'"]');lines.push((label?label.textContent.trim():field.id)+": "+(field.value||"[Blank]"));});lines.push("","Features are packets/second and bytes/packet; min-max scaling is fitted on each training set.","Novelty uses strict distance > threshold; supervised uses nearest training label. Outputs do not establish causes.","Record observed outputs and support needed in your answers. No work is submitted automatically.");download("class-07-my-answers.txt",lines.join("\n"),"text/plain;charset=utf-8");byId("export-status").textContent="Your answer download was requested. Keep it with your final Python file.";}));
+document.querySelectorAll("[data-print]").forEach(button=>button.addEventListener("click",()=>window.print()));
+byId("download-code").addEventListener("click",()=>download("my_class_07.py",byId("code-editor").value+"\n","text/x-python;charset=utf-8"));
+byId("load-example").addEventListener("click",()=>{const name=byId("example-choice").value;if(!Object.prototype.hasOwnProperty.call(examples,name)){byId("example-status").textContent="Choose one of the three supplied examples.";return;}undoCode=byId("code-editor").value;byId("code-editor").value=examples[name];byId("undo-example").disabled=false;const note=name==="supervised_flows.py"?"This retains training labels and uses its own fitted scale. ":name==="flow_evaluation.py"?"This compares both methods on fixed feature snapshots; labels evaluate predictions. ":"This fits usual-reference scaling and scores a separate query. ";byId("example-status").textContent="Loaded "+name+". "+note+"Predict before running; Undo retains your previous text.";save();});
+byId("undo-example").addEventListener("click",()=>{if(undoCode===null)return;byId("code-editor").value=undoCode;undoCode=null;byId("undo-example").disabled=true;byId("example-status").textContent="Restored editor text from before the latest example load. Download to keep a copy.";save();});
+
+const trainingSets={novelty:[{name:"N1",vector:[10,100],attack:false},{name:"N2",vector:[20,100],attack:false},{name:"N3",vector:[10,300],attack:false},{name:"N4",vector:[20,300],attack:false}],supervised:[{name:"T1",vector:[10,100],attack:false},{name:"T2",vector:[20,100],attack:false},{name:"T3",vector:[10,300],attack:false},{name:"T4",vector:[20,300],attack:false},{name:"T5",vector:[40,100],attack:true},{name:"T6",vector:[20,500],attack:true}]};
+const labelledCases=[{name:"A",vector:[10,100],actual:false},{name:"B",vector:[20,300],actual:false},{name:"C",vector:[15,200],actual:false},{name:"D",vector:[40,100],actual:true},{name:"E",vector:[10,700],actual:true},{name:"F",vector:[25,100],actual:false},{name:"G",vector:[20,500],actual:true},{name:"H",vector:[12,100],actual:true}];
+const numericPattern=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+function readNumber(id){const token=byId(id).value.trim(),number=Number(token);if(!numericPattern.test(token)||!Number.isFinite(number))throw Error("Enter finite decimal numbers; blanks, text, Infinity and NaN are not valid inputs.");return number;}
+function readMethod(id){const method=byId(id).value;if(!Object.prototype.hasOwnProperty.call(trainingSets,method))throw Error("Choose Novelty or Supervised.");return method;}
+function readThreshold(id){const value=readNumber(id);if(value<0)throw Error("Novelty thresholds must be zero or positive.");return value;}
+function readFlow(){const duration=readNumber("duration-seconds"),packets=readNumber("packet-count"),bytes=readNumber("byte-count");if(duration<=0)throw Error("Duration must be positive; a zero duration cannot give packets per second.");if(!Number.isSafeInteger(packets)||packets<=0)throw Error("Packet count must be a positive integer within the exact numeric range.");if(!Number.isSafeInteger(bytes)||bytes<0)throw Error("Byte count must be a nonnegative integer within the exact numeric range.");return {duration,packets,bytes};}
+function flowFeatures(flow){if(flow.duration<=0||flow.packets<=0)return null;const vector=[flow.packets/flow.duration,flow.bytes/flow.packets];if(!vector.every(Number.isFinite))throw Error("This numeric scale overflows the features. Use consistent practical units and retry.");return vector;}
+function fitScale(vectors){if(vectors.length===0)return null;const rates=vectors.map(row=>row[0]),sizes=vectors.map(row=>row[1]),minimum=[Math.min(...rates),Math.min(...sizes)],ranges=[Math.max(...rates)-minimum[0],Math.max(...sizes)-minimum[1]];if(ranges.some(range=>range===0))return null;if(![...minimum,...ranges].every(Number.isFinite))throw Error("Training scale is outside the supported numeric range.");return {minimum,ranges};}
+function scaleVector(vector,model){const scaled=vector.map((value,index)=>(value-model.minimum[index])/model.ranges[index]);if(!scaled.every(Number.isFinite))throw Error("This numeric scale overflows the scaled query.");return scaled;}
+function vectorDistance(a,b){const distance=Math.sqrt((a[0]-b[0])**2+(a[1]-b[1])**2);if(!Number.isFinite(distance))throw Error("This numeric scale overflows the distance calculation.");return distance;}
+function inspectVector(vector,method,cutoff,reference=trainingSets[method],model=fitScale(reference.map(row=>row.vector))){
+    if(model===null)return {model:null,scaled:null,nearest:null,rows:[],flag:null};
+    const scaled=scaleVector(vector,model),rows=[];let nearest=null;
+    for(const row of reference){const point=scaleVector(row.vector,model),distance=vectorDistance(scaled,point),record={name:row.name,vector:row.vector,scaled:point,distance,attack:row.attack};rows.push(record);if(nearest===null||distance<nearest.distance)nearest=record;}
+    return {model,scaled,nearest,rows,flag:method==="novelty"?nearest.distance>cutoff:nearest.attack};
+}
+function safeRatio(numerator,denominator){return denominator===0?null:numerator/denominator;}
+function evaluateCases(method,cutoff,cases=labelledCases,reference=trainingSets[method]){
+    const model=fitScale(reference.map(row=>row.vector));if(model===null)return {model:null,rows:[],counts:null,metrics:null};
+    const rows=[],counts={TP:0,FP:0,FN:0,TN:0};
+    for(const item of cases){const result=inspectVector(item.vector,method,cutoff,reference,model),outcome=result.flag?(item.actual?"TP":"FP"):(item.actual?"FN":"TN");counts[outcome]++;rows.push({...item,flag:result.flag,nearest:result.nearest,outcome});}
+    const {TP:tp,FP:fp,FN:fn,TN:tn}=counts,metrics={precision:safeRatio(tp,tp+fp),recall:safeRatio(tp,tp+fn),false_positive_rate:safeRatio(fp,fp+tn),accuracy:safeRatio(tp+tn,tp+fp+fn+tn),f1:safeRatio(2*tp,2*tp+fp+fn)};
+    return {model,rows,counts,metrics};
+}
+function formatNumber(value){if(value===null)return "Undefined";const magnitude=Math.abs(value);return magnitude>0&&(magnitude<1e-6||magnitude>=1e12)?value.toExponential(3):String(Number(value.toFixed(6)));}
+function formatVector(vector){return "["+vector.map(formatNumber).join(", ")+"]";}
+function clearDetector(){byId("detector-result").hidden=true;byId("neighbour-rows").textContent="";byId("detector-error").textContent="";byId("detector-status").textContent="Inputs changed. Predict features, scaling and nearest example, then calculate.";}
+function clearEvaluation(){byId("evaluation-result").hidden=true;byId("case-rows").textContent="";byId("metric-rows").textContent="";byId("evaluation-error").textContent="";byId("evaluation-status").textContent="Comparison settings changed. Predict counts, then evaluate.";}
+persisted.forEach(field=>{const handler=()=>{if(field.id.startsWith("evaluation-"))clearEvaluation();else if(field.id!=="example-choice")clearDetector();save();};field.addEventListener("input",handler);field.addEventListener("change",handler);});
+function addRow(target,values){const row=document.createElement("tr");values.forEach(value=>{const cell=document.createElement("td");cell.textContent=String(value);row.appendChild(cell);});byId(target).appendChild(row);}
+byId("inspect").addEventListener("click",()=>{clearDetector();try{
+    const method=readMethod("detector-method"),features=flowFeatures(readFlow()),cutoff=method==="novelty"?readThreshold("novelty-threshold"):0,result=inspectVector(features,method,cutoff);
+    if(result.model===null)throw Error("Training feature scale is undefined; review the reference before classifying.");
+    byId("rate-result").textContent=formatNumber(features[0]);byId("size-result").textContent=formatNumber(features[1]);byId("distance-result").textContent=formatNumber(result.nearest.distance);
+    byId("scale-note").textContent="Fitted minimums: "+formatVector(result.model.minimum)+"; ranges: "+formatVector(result.model.ranges)+". Scaled query: "+formatVector(result.scaled)+". No query value was included in fitting or clipped.";
+    byId("nearest-note").textContent="Closest stored row: "+result.nearest.name+". Equal distances retain the first training row.";
+    result.rows.forEach(row=>addRow("neighbour-rows",[row.name,formatVector(row.vector),formatVector(row.scaled),formatNumber(row.distance),method==="novelty"?"Usual reference":row.attack?"Attack training label":"Usual training label"]));
+    byId("prediction-note").textContent=method==="novelty"?"Novelty rule: distance > "+formatNumber(cutoff)+". Result: "+(result.flag?"Flag for review.":"No novelty flag."):"Supervised prediction: "+(result.flag?"Attack label.":"Usual label.")+" This is the nearest training label, even if the query is far away; it is not a calibrated attack probability.";
+    byId("detector-result").hidden=false;byId("detector-status").textContent="Calculated using the selected model's fixed training set. Compare with matching Python inputs; context is needed to interpret an alert.";save();
+}catch(error){byId("detector-error").textContent=error.message;byId("detector-status").textContent="No result calculated. Correct the inputs and retry.";}});
+byId("evaluate-cases").addEventListener("click",()=>{clearEvaluation();try{
+    const method=readMethod("evaluation-method"),cutoff=method==="novelty"?readThreshold("evaluation-threshold"):0,result=evaluateCases(method,cutoff);
+    result.rows.forEach(row=>addRow("case-rows",[row.name,formatVector(row.vector),row.nearest.name,formatNumber(row.nearest.distance),row.flag?"Yes":"No",row.actual?"Yes":"No",row.outcome]));
+    byId("counts-note").textContent=Object.entries(result.counts).map(([name,count])=>name+"="+count).join(" · ");Object.entries(result.metrics).forEach(([name,value])=>addRow("metric-rows",[name.replaceAll("_"," "),formatNumber(value)]));
+    byId("evaluation-result").hidden=false;byId("evaluation-status").textContent="Eight fixed fictional cases compared. "+(method==="supervised"?"Novelty threshold is unused by the supervised classifier. ":"")+"These experiments are practice/tuning, not an independent final performance test.";save();
+}catch(error){byId("evaluation-error").textContent=error.message;byId("evaluation-status").textContent="No report calculated. Correct comparison settings and retry.";}});
+
+let pythonWorker=null,workerUrl=null,pythonReady=false,pythonRunning=false,loadTimer=null,runTimer=null;
+const pythonSource=String.raw`let pyodide;
+const base="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+self.onmessage=async event=>{
+  const msg=event.data;
+  if(msg.type==="load"){
+    try{importScripts(base+"pyodide.js");pyodide=await loadPyodide({indexURL:base,stdout:text=>self.postMessage({type:"output",text}),stderr:text=>self.postMessage({type:"output",text})});self.postMessage({type:"ready"});}
+    catch(error){self.postMessage({type:"load-error",text:String(error)});}
+  }else if(msg.type==="run"&&pyodide){
+    let globals;
+    try{globals=pyodide.toPy({});globals.set("__name__","__main__");const result=await pyodide.runPythonAsync(msg.code,{globals});if(result&&typeof result.destroy==="function")result.destroy();self.postMessage({type:"done"});}
+    catch(error){self.postMessage({type:"execution-error",text:String(error)});}
+    finally{if(globals)globals.destroy();}
+  }
+};`;
+function pythonButtons(){byId("load-python").disabled=!!pythonWorker;byId("run-python").disabled=!pythonReady||pythonRunning;byId("stop-python").disabled=!pythonWorker;}
+function stopPython(message){clearTimeout(loadTimer);clearTimeout(runTimer);if(pythonWorker)pythonWorker.terminate();if(workerUrl)URL.revokeObjectURL(workerUrl);pythonWorker=null;workerUrl=null;pythonReady=false;pythonRunning=false;pythonButtons();byId("python-status").textContent=message;}
+function finishRun(message){clearTimeout(runTimer);pythonRunning=false;pythonButtons();byId("python-status").textContent=message;}
+byId("load-python").addEventListener("click",()=>{byId("python-status").textContent="Loading Python from jsDelivr. Keep your internet connection available…";byId("python-output").textContent="";try{workerUrl=URL.createObjectURL(new Blob([pythonSource],{type:"application/javascript"}));pythonWorker=new Worker(workerUrl);pythonButtons();pythonWorker.onmessage=event=>{const msg=event.data;if(msg.type==="ready"){clearTimeout(loadTimer);pythonReady=true;pythonButtons();byId("python-status").textContent="Python is ready. Predict the output, then press Run code.";}else if(msg.type==="output"){if(byId("python-output").textContent.length>50000){stopPython("Stopped: output limit reached. Reduce repeated output, then reload Python.");return;}byId("python-output").textContent+=msg.text+"\n";}else if(msg.type==="done"){if(!byId("python-output").textContent)byId("python-output").textContent="The program finished without displayed output. Use print(...) to display a value.";finishRun("Finished. Explain what the output means before changing the code.");}else if(msg.type==="execution-error"){byId("python-output").textContent+=msg.text+"\n";finishRun("Python reported an error. Read the last line, find the cause, and try again.");}else if(msg.type==="load-error"){byId("python-output").textContent=msg.text;stopPython("Python could not load. Check your connection or download the code to run locally.");}};pythonWorker.onerror=event=>{byId("python-output").textContent=event.message||"The browser could not start the Python runtime.";stopPython("Python could not start here. Try another modern browser or run the downloaded code locally.");};loadTimer=setTimeout(()=>stopPython("Loading timed out. Retry with internet, or download the code to run locally."),60000);pythonWorker.postMessage({type:"load"});}catch(error){byId("python-output").textContent=String(error);stopPython("This browser could not start Python. Download the code to run locally.");}});
+byId("run-python").addEventListener("click",()=>{if(!pythonReady||pythonRunning||!pythonWorker)return;pythonRunning=true;pythonButtons();byId("python-output").textContent="";byId("python-status").textContent="Running your Python code…";save();runTimer=setTimeout(()=>stopPython("Stopped after 15 seconds. Check for an endless loop, then load Python again."),15000);pythonWorker.postMessage({type:"run",code:byId("code-editor").value});});
+byId("stop-python").addEventListener("click",()=>stopPython("Python stopped. Load it again when you are ready."));
+byId("code-editor").addEventListener("keydown",event=>{if(event.key==="Tab"){event.preventDefault();const editor=event.currentTarget;editor.setRangeText("    ",editor.selectionStart,editor.selectionEnd,"end");save();}});
+
+</script>
+</body>
+</html>

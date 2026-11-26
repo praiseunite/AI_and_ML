@@ -10,8 +10,9 @@ The current teaching schedule runs for 12 two-hour classes (24 hours). Classes 1
 | 4 | [Collaborative and hybrid recommendations](students/TL04/index.html) and the TL05 three-method comparison | [Class 4 guide](instructor/TL04/teacher_guide.md) |
 | 5 | [Bayesian networks and decisions](students/Class05/index.html), combining original TL06–TL07 | [Class 5 guide](instructor/Class05/teacher_guide.md) |
 | 6 | [Statistical anomaly detection](students/Class06/index.html), adapting original TL08 | `instructor/Class06/teacher_guide.md` |
+| 7 | [ML-based anomaly detection](students/Class07/index.html), adapting original TL09 | `instructor/Class07/teacher_guide.md` |
 
-Each class fits 120 minutes and includes worked calculations, Python, and an independent check. Class 5 uses one fictional example to connect conditional probabilities, exact inference, and expected losses. Class 6 compares z-scores and IQR fences on the same delivery data, then measures how a threshold affects false alarms, misses, precision and recall. Build the lessons with `sources/build_tl03.py`, `sources/build_tl04.py`, `sources/build_class05.py`, and `sources/build_class06.py`, then run `sources/package_students.py` to regenerate the student ZIP.
+Each class fits 120 minutes and includes worked calculations, Python, and an independent check. Class 5 uses one fictional example to connect conditional probabilities, exact inference, and expected losses. Class 6 compares z-scores and IQR fences on the same delivery data, then measures how a threshold affects false alarms, misses, precision and recall. Class 7 compares nearest-reference novelty detection and supervised nearest-neighbour classification on the same fictional flow cases. Build the lessons with `sources/build_tl03.py`, `sources/build_tl04.py`, `sources/build_class05.py`, `sources/build_class06.py`, and `sources/build_class07.py`, then run `sources/package_students.py` to regenerate the student ZIP.
 
 ## Original 20-session materials
 
