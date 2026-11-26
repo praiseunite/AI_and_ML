@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Class 8 · Customer segmentation</title>
+<style>/* SEGMENTATION_STYLE */</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" aria-label="Lesson navigation">
+<div class="brand">AI + ML / PYTHON</div>
+<p class="small"><a href="../index.html#sessions">Course homepage</a> · <a href="../Class07/index.html">Class 7</a></p>
+<h2>Customer segmentation</h2>
+<p class="small">Class 8 · 2 hours</p>
+<nav class="nav" aria-label="Lesson sections">
+<a href="#customers">Choose the features</a>
+<a href="#dbscan">Trace a DBSCAN cluster</a>
+<a href="#mixture">Calculate GMM membership</a>
+<a href="#python">Check both models in Python</a>
+<a href="#practice">Change one setting</a>
+<a href="#explorers">Offline explorers</a>
+<a href="#workspace">Python workspace</a>
+</nav>
+<div class="sidebar-tools">
+<p class="small" id="progress-label">0 of 5 activities marked complete</p>
+<progress id="progress" max="5" value="0" aria-labelledby="progress-label"></progress>
+<button type="button" data-export>Export my answers</button>
+<button type="button" data-print>Print / save as PDF</button>
+<p class="save-status" id="save-status" role="status">Checking local saving…</p>
+</div>
+</aside>
+<main>
+<header id="start">
+<p class="small"><a href="../index.html#sessions">Course homepage</a> / Class 8</p>
+<h1>How would you group these customers?</h1>
+<p class="lead">Use nine fictional monthly records to find dense groups with DBSCAN, then fit a Gaussian mixture on the same customers’ spending and compare how the two methods describe a customer between groups.</p>
+<details>
+<summary>Two-hour class plan</summary>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Minutes</th><th scope="col">Activity</th></tr></thead>
+<tbody>
+<tr><td>0–15</td><td>Decide what visits and spending can tell a shop. Put both features on a usable scale.</td></tr>
+<tr><td>15–40</td><td>Calculate DBSCAN distances, count neighbours and trace a dense group.</td></tr>
+<tr><td>40–55</td><td>Calculate two component memberships and explain how a mixture learns them.</td></tr>
+<tr><td>55–60</td><td>Break</td></tr>
+<tr><td>60–80</td><td>Check the clusters and run a two-component mixture in Python.</td></tr>
+<tr><td>80–95</td><td>Compare how the methods describe customer I and discuss a shop decision.</td></tr>
+<tr><td>95–113</td><td>Predict the effect of changing the DBSCAN radius, then verify it in Python.</td></tr>
+<tr><td>113–120</td><td>Explain one result and one limit, then export your work.</td></tr>
+</tbody>
+</table></div>
+</details>
+<div class="mobile-tools"><button type="button" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div>
+</header>
+
+<section id="customers">
+<h2>Choose features that match the shop’s question</h2>
+<p>A shop wants to understand monthly visiting and spending patterns before trying changes to its service. Each row summarises one customer over the same month. <strong>Clustering</strong> finds groups among observations without supplied group labels. The shop can use those groups to describe patterns and decide what to investigate.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Customer</th><th scope="col">Monthly visits</th><th scope="col">Monthly spend</th><th scope="col">DBSCAN point</th></tr></thead>
+<tbody>
+<tr><th scope="row">A</th><td>1</td><td>100</td><td>[1, 1]</td></tr>
+<tr><th scope="row">B</th><td>2</td><td>100</td><td>[2, 1]</td></tr>
+<tr><th scope="row">C</th><td>1</td><td>200</td><td>[1, 2]</td></tr>
+<tr><th scope="row">D</th><td>2</td><td>200</td><td>[2, 2]</td></tr>
+<tr><th scope="row">E</th><td>7</td><td>700</td><td>[7, 7]</td></tr>
+<tr><th scope="row">F</th><td>8</td><td>700</td><td>[8, 7]</td></tr>
+<tr><th scope="row">G</th><td>7</td><td>800</td><td>[7, 8]</td></tr>
+<tr><th scope="row">H</th><td>8</td><td>800</td><td>[8, 8]</td></tr>
+<tr><th scope="row">I</th><td>4</td><td>400</td><td>[4, 4]</td></tr>
+</tbody>
+</table></div>
+<p>For DBSCAN, write <code>[visits, spend / 100]</code>. This makes one visit and 100 units of spend count as one step each. That choice controls which customers are near each other. For the mixture later, use only <code>spend / 100</code> so we can work with one number.</p>
+<label class="question" for="features-answer">Calculate the scaled point for D. How could a different spend divisor change the distance between A and C?</label>
+<textarea class="answer" id="features-answer" data-answer="features-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="features"> I can explain how the feature units affect distance.</label>
+</section>
+
+<section id="dbscan">
+<h2>Trace a DBSCAN cluster</h2>
+<p>DBSCAN grows clusters from dense neighbourhoods. Here the radius <code>eps</code> is 1 and the minimum count <code>min_points</code> is 3. Count every point with distance <strong>at most 1</strong>, including the point itself.</p>
+<ol>
+<li>From A at <code>[1, 1]</code>, B and C are each one step away. D is diagonal, so its distance is <code>√(1² + 1²) = √2</code>, which exceeds 1.</li>
+<li>A’s neighbourhood is A, B and C. Its count is 3, so A is a <strong>core</strong> point.</li>
+<li>B is also core. Its neighbourhood includes D, so A can reach D through B. DBSCAN expands through core points and groups A, B, C and D.</li>
+</ol>
+<p>E, F, G and H form a second group by the same rule. A point with too few neighbours can still join a group as a <strong>border</strong> point if it is within the radius of a core point. I has only itself in its neighbourhood and sits outside the radius of any core point, so DBSCAN labels it <strong>noise</strong> under these settings.</p>
+<label class="question" for="density-answer">List B’s neighbours and trace the path from A to D. Explain how A and D can be in the same cluster even though their direct distance exceeds the radius.</label>
+<textarea class="answer" id="density-answer" data-answer="density-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="density"> I can count neighbours and trace how a DBSCAN group grows.</label>
+</section>
+
+<section id="mixture">
+<h2>Calculate two memberships in a Gaussian mixture</h2>
+<p>A <strong>Gaussian mixture model</strong> describes the spending distribution as a weighted combination of Gaussian components. Each component has a mean, a variance and a mixing weight. For a given spend, multiply each component’s density at that spend by its mixing weight. Divide each weighted score by the total to obtain its <strong>responsibility</strong>, the model’s fractional membership for that component.</p>
+<p>Suppose the weighted scores are <code>0.06</code> and <code>0.04</code>. The total is <code>0.10</code>, so the responsibilities are <code>0.60</code> and <code>0.40</code>. They sum to 1. These illustrative scores let you practise the calculation before fitting a model.</p>
+<p>The Python program fits its two components on the nine spend values using <strong>expectation-maximisation (EM)</strong>. In the E step it calculates responsibilities for each training row. In the M step it uses those fractional weights to update the component means, variances and mixing weights. It repeats these steps eight times, then scores a separate query of 575 units with the fitted parameters.</p>
+<label class="question" for="mixture-answer">Normalise two scores of 0.03 and 0.09. If you keep only the component with the larger responsibility, what information do you lose?</label>
+<textarea class="answer" id="mixture-answer" data-answer="mixture-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="mixture"> I can calculate fractional membership and describe how the model updates it.</label>
+</section>
+
+<section id="python">
+<h2>Check both models in Python</h2>
+<p>Start with A’s four closest candidates. Run this checkpoint and match the names and responsibilities to the hand calculations for A and the illustrative mixture scores.</p>
+<pre data-executable="true"><code>points = {"A": [1, 1], "B": [2, 1], "C": [1, 2], "D": [2, 2]}
+neighbours = []
+for name, point in points.items():
+    distance = ((point[0] - 1) ** 2 + (point[1] - 1) ** 2) ** 0.5
+    if distance &lt;= 1:
+        neighbours.append(name)
+print(neighbours)
+
+weighted_scores = [0.06, 0.04]
+total = sum(weighted_scores)
+print([round(score / total, 2) for score in weighted_scores])</code></pre>
+<ol>
+<li>In the <a href="#workspace">Python workspace</a>, load and run <strong>Customer DBSCAN</strong>. Match the groups and I’s role to your hand trace.</li>
+<li>Load and run <strong>Spend GMM</strong>. Find the fitting call and the separate query. The query at 575 should have responsibilities about <code>[0.427, 0.573]</code>. Read the training log-likelihood history to see how the fit changes over the eight updates.</li>
+<li>Find I’s training spend of 400 in the mixture output. It has responsibility close to 1 for component 0. Explain how this spending-only model can assign I a mixture membership while DBSCAN labels I noise in the two-feature space.</li>
+</ol>
+<p>A shop could use these patterns to form a question about service needs. Before naming a segment or testing a change, check how the feature choices, the month and the available customer sample affect the result. Membership describes the fitted spending components.</p>
+<label class="question" for="comparison-answer">Record I’s result under each method. Name one difference in the features or rules that helps explain the two results. What additional information would you want before trying a service change?</label>
+<textarea class="answer" id="comparison-answer" data-answer="comparison-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="comparison"> I checked both models and can explain how their outputs differ.</label>
+</section>
+
+<section id="practice">
+<h2>Change the radius and explain what disappears</h2>
+<ol>
+<li>Keep the spend divisor at 100 and the minimum count at 3. Predict A’s neighbours when the radius drops from 1 to 0.9.</li>
+<li>Use the same reasoning for the other points. Predict the total number of clusters and noise points.</li>
+<li>Change only <code>eps = 0.9</code> in <strong>Customer DBSCAN</strong>, then run it. You can also check the prediction in the <a href="#explorers">offline DBSCAN explorer</a>.</li>
+</ol>
+<p><strong>Supported route</strong> Mark A’s distance of 1 from B and C on a number line. Compare it with both radii before predicting which points count toward the minimum.</p>
+<label class="question" for="practice-answer">Show A’s neighbourhood before and after the change. Record the new group and noise counts and explain what caused the change.</label>
+<textarea class="answer" id="practice-answer" data-answer="practice-answer"></textarea>
+<label class="question" for="exit-answer">What can the shop infer from I’s noise label, and what can it say about I’s value to the shop from these records alone?</label>
+<textarea class="answer" id="exit-answer" data-answer="exit-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="practice"> I predicted the effect of a new radius, checked it and explained the result.</label>
+<details><summary>30-minute self-study</summary>
+<p>Restore radius 1 and increase the minimum count from 3 to 4. Spend ten minutes predicting which points are core, ten minutes checking in Python or the explorer, and ten minutes explaining why A’s diagonal neighbour D matters. If you finish early, keep the count at 4 and try radius 1.5.</p>
+<label class="question" for="homework-answer">Record the output at radius 1 and minimum count 4. Explain how the four points around A could form a cluster again.</label>
+<textarea class="answer" id="homework-answer" data-answer="homework-answer"></textarea>
+</details>
+<div class="actions"><button type="button" class="primary" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div>
+<p class="status" id="export-status" role="status"></p>
+</section>
+
+<section id="explorers">
+<h2>Check your calculations offline</h2>
+<!-- SEGMENTATION_EXPLORERS -->
+</section>
+<!-- WORKSPACE -->
+<footer><p><a href="../Class07/index.html">← Class 7</a> · <a href="../index.html#sessions">Course homepage</a></p><p>See the original <a href="../TL11/index.html">clustering lesson</a> and <a href="../TL12/index.html">segmentation applications and tuning lesson</a> for more examples.</p></footer>
+</main>
+</div>
+<script type="application/json" id="python-examples"><!-- EXAMPLE_JSON --></script>
+<script>/* LESSON_SCRIPT */</script>
+</body>
+</html>
