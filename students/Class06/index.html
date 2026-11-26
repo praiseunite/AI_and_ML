@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Class 6 · Statistical anomaly detection</title>
+<style>
+:root{--paper:#f5f3ed;--card:#fffefa;--ink:#203147;--muted:#596778;--line:#d9dedc;--blue:#214e76;--teal:#167467;--orange:#b14c2d;--code:#182b40;--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--blue)}button,input,textarea{font:inherit}button,a,input,textarea,summary{outline-offset:4px}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--orange)}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:10px 16px;background:white;color:var(--ink);font-weight:650}button:hover{border-color:var(--blue)}button:disabled{opacity:.55;cursor:not-allowed}.primary{background:var(--blue);color:white;border-color:var(--blue)}.layout{display:grid;grid-template-columns:254px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;padding:30px 23px;background:#eaece7;border-right:1px solid var(--line);overflow:auto}.brand{font-weight:850;letter-spacing:.12em;font-size:12px;color:var(--teal)}.sidebar h2{font-size:21px;line-height:1.3;margin:18px 0 5px}.small{font-size:13px;color:var(--muted)}.nav{display:grid;gap:7px;margin:26px 0}.nav a{text-decoration:none;color:var(--ink);padding:9px 10px;border-radius:8px;font-size:14px;line-height:1.4}.nav a:hover{background:#fffefa}.nav span{display:inline-block;width:26px;color:var(--teal);font-size:12px;font-weight:750}.sidebar progress{width:100%;height:8px;accent-color:var(--teal)}.sidebar button{width:100%;margin-top:9px;font-size:13px}main{max-width:1050px;width:100%;padding:48px 55px 70px;margin:auto}.eyebrow{color:var(--teal);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}h1{font-size:clamp(32px,4vw,53px);letter-spacing:-.045em;line-height:1.12;max-width:720px;margin:15px 0 20px}h2{font-size:27px;letter-spacing:-.025em;line-height:1.25;margin:6px 0 18px}h3{font-size:18px;line-height:1.4;margin:0 0 8px}p{margin:0 0 16px}.lead{font-size:19px;color:var(--muted);max-width:740px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}.chip{padding:5px 12px;border:1px solid var(--line);border-radius:30px;font-size:12px;background:var(--card)}section{margin:42px 0 0;padding-top:28px;border-top:1px solid var(--line)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:23px;margin:16px 0}.grid .card{margin:0}.callout{background:#e8f1ed;border-left:4px solid var(--teal);padding:17px 20px;border-radius:0 12px 12px 0;margin:20px 0}.callout p:last-child,.card p:last-child{margin-bottom:0}.question{display:block;margin:18px 0 7px;font-weight:650}.answer{width:100%;min-height:96px;border:1px solid #bcc7ca;border-radius:9px;background:white;color:var(--ink);padding:12px;resize:vertical}.answer.short{min-height:55px}.completion{display:flex;gap:10px;align-items:flex-start;margin-top:22px;font-size:14px;color:var(--muted)}.completion input{width:18px;height:18px;margin-top:4px;accent-color:var(--teal)}pre{margin:14px 0;background:var(--code);color:#e7f2f7;padding:20px;border-radius:12px;overflow:auto;font:14px/1.7 Consolas,"Liberation Mono",monospace;tab-size:4}code{font-family:Consolas,"Liberation Mono",monospace;font-size:.92em}p code,td code,li code,summary code{background:#edf0ed;padding:2px 5px;border-radius:4px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px}th{text-align:left;color:var(--teal);font-size:12px;text-transform:uppercase;letter-spacing:.04em}th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}ol,ul{padding-left:23px;margin:10px 0 18px}li{margin:7px 0}.steps{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}.steps span{background:white;border:1px solid var(--line);padding:8px 12px;border-radius:8px;font-size:13px}.step-no{color:var(--orange);font-weight:800;font-size:13px;margin-bottom:5px}details{background:var(--card);border:1px solid var(--line);padding:16px 20px;border-radius:12px;margin:12px 0}summary{cursor:pointer;font-weight:650}details[open] summary{margin-bottom:13px}.field{display:grid;gap:6px;margin:12px 0}.field input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #bcc7ca;background:white;color:var(--ink)}.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:15px 0}.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.metric{padding:18px 12px;background:#edf3ef;border-radius:12px}.metric strong{display:block;font-size:28px;line-height:1.25}.metric span{font-size:12px;color:var(--muted)}.error{color:#922f20;font-size:14px}.result-note{margin-top:16px;font-size:14px}.editor{width:100%;min-height:370px;resize:vertical;background:var(--code);color:#e7f2f7;border:1px solid #365069;border-radius:12px;padding:20px;font:14px/1.7 Consolas,"Liberation Mono",monospace;tab-size:4}.output{min-height:105px;max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}.notice{font-size:13px;color:var(--muted)}.status{font-size:13px;margin:8px 0;color:var(--muted)}footer{border-top:1px solid var(--line);padding-top:23px;margin-top:45px;color:var(--muted);font-size:12px}.mobile-tools{display:none}.save-status{font-size:12px;margin-top:12px;color:var(--muted)}.wide{grid-column:1/-1}
+:root{color-scheme:dark;--paper:#101a27;--card:#172435;--ink:#e7edf5;--muted:#abbbcc;--line:#344457;--blue:#93c7ff;--teal:#77d9c5;--orange:#f1a888;--code:#0a1420}
+button{background:var(--card)}.primary{color:#0c1b2b}.sidebar{background:#131f2e}.nav a:hover{background:#22374a}.callout{background:#17302f}.answer,.field input{background:#111d2c}p code,td code,li code,summary code{background:#25374b}.metric{background:#1a3439}.error{color:#ffb6a3}.editor{border-color:#45617d}.steps span{background:var(--card)}.lab-block{border-left:4px solid var(--orange)}.trace-current{border-left:4px solid var(--teal)}.timing{color:var(--orange);font-weight:750;font-size:13px}.trace-values td:first-child{font-family:Consolas,monospace}.trace-values td:nth-child(2){overflow-wrap:anywhere}
+@media(max-width:950px){.layout{grid-template-columns:210px minmax(0,1fr)}.sidebar{padding:24px 15px}main{padding:35px 28px}.grid{grid-template-columns:1fr}}
+@media(max-width:650px){.layout{display:block}.sidebar{position:relative;height:auto;padding:19px;border-right:0;border-bottom:1px solid var(--line)}.sidebar h2{margin-top:8px}.sidebar .nav{display:flex;overflow-x:auto;margin:15px 0 0;gap:4px}.nav a{white-space:nowrap;font-size:12px}.sidebar .sidebar-tools{display:none}main{padding:28px 19px 50px}.mobile-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}section{margin-top:30px}h2{font-size:24px}.card{padding:18px}.results{grid-template-columns:1fr}.metric strong{font-size:24px}pre,.editor{font-size:13px}}
+@media print{:root{color-scheme:light;--paper:white;--card:white;--ink:black;--muted:#444;--line:#ccc;--blue:#134d7a;--teal:#22594a;--code:#f1f1f1}body{background:white;color:black}.layout{display:block}.sidebar,.actions,.mobile-tools,.completion,button{display:none}main{padding:0;max-width:none}section{break-before:auto}.card,details{break-inside:avoid}.answer,.editor{border:1px solid #aaa;background:white;color:black}.callout,.metric,p code,td code,li code,summary code{background:#f1f1f1}.output,pre{white-space:pre-wrap;background:#f1f1f1;color:black}a{color:black;text-decoration:none}h1{font-size:32px}}
+
+.field select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#111d2c;color:var(--ink);font:inherit}.field textarea{width:100%;min-height:85px;padding:12px;background:#111d2c;color:var(--ink);border:1px solid var(--line);border-radius:8px;resize:vertical}.formula{font:16px/1.8 Consolas,monospace;overflow-wrap:anywhere}.number-line{width:100%;height:auto;margin:15px 0}.number-line text{fill:var(--ink);font-family:system-ui,sans-serif;font-size:14px}.number-line .muted{fill:var(--muted)}.number-line .axis{stroke:var(--muted);stroke-width:2}.number-line .band{fill:#1a3439}.number-line .edge{stroke:var(--teal);stroke-width:2;stroke-dasharray:5 5}.number-line circle{fill:var(--orange)}.number-line .normal{fill:var(--teal)}input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:3px}@media print{.field textarea,.field select{background:white;color:black}.number-line text{fill:black}.number-line .band{fill:#eee}.number-line .axis,.number-line .edge{stroke:#555}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" aria-label="Lesson navigation">
+<div class="brand">AI + ML / PYTHON</div>
+<p class="small"><a href="../index.html#sessions">Course homepage</a> · <a href="../Class05/index.html">Class 5</a></p>
+<h2>Statistical anomaly detection</h2>
+<p class="small">Class 6 · 2 hours</p>
+<nav class="nav" aria-label="Lesson sections">
+<a href="#reference">Choose a reference</a>
+<a href="#zscore">Calculate z-scores</a>
+<a href="#iqr">Calculate IQR fences</a>
+<a href="#evaluation">Count errors</a>
+<a href="#practice">Change the threshold</a>
+<a href="#explorers">Offline explorers</a>
+<a href="#workspace">Python workspace</a>
+</nav>
+<div class="sidebar-tools">
+<p class="small" id="progress-label">0 of 5 activities marked complete</p>
+<progress id="progress" max="5" value="0" aria-labelledby="progress-label"></progress>
+<button type="button" data-export>Export my answers</button>
+<button type="button" data-print>Print / save as PDF</button>
+<p class="save-status" id="save-status" role="status">Checking local saving…</p>
+</div>
+</aside>
+<main>
+<header id="start">
+<p class="small"><a href="../index.html#sessions">Course homepage</a> / Class 6</p>
+<h1>When is a delivery time unusual?</h1>
+<p class="lead">Use four fictional delivery times to build a reference. Score new deliveries by hand and in Python, then change a threshold and explain which mistakes change.</p>
+<details>
+<summary>Two-hour class plan</summary>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Minutes</th><th scope="col">Activity</th></tr></thead>
+<tbody>
+<tr><td>0–10</td><td>Identify the reference and the kind of anomaly you can detect.</td></tr>
+<tr><td>10–35</td><td>Calculate the mean, population standard deviation and signed z-scores.</td></tr>
+<tr><td>35–55</td><td>Calculate IQR fences and compare the flags for the same deliveries.</td></tr>
+<tr><td>55–60</td><td>Break</td></tr>
+<tr><td>60–75</td><td>Run both methods in Python on the class data.</td></tr>
+<tr><td>75–95</td><td>Use eight labelled cases to count errors and calculate precision and recall.</td></tr>
+<tr><td>95–113</td><td>Predict what happens at a lower threshold, then check it in Python.</td></tr>
+<tr><td>113–120</td><td>Explain the trade-off and export your work.</td></tr>
+</tbody>
+</table></div>
+</details>
+<div class="mobile-tools"><button type="button" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div>
+</header>
+
+<section id="reference">
+<h2>Choose the reference before scoring</h2>
+<p>Take four earlier deliveries on the same route under similar conditions. Their durations were <strong>18, 18, 22 and 22 minutes</strong>. Treat these as examples of usual operation. Keep them fixed while scoring the new deliveries.</p>
+<p>A 27-minute delivery might be a <strong>point anomaly</strong> if it stands out among comparable deliveries. It could be a <strong>contextual anomaly</strong> only on a short route. A long run of identical times could be a <strong>collective anomaly</strong> even when each time looks ordinary on its own. The rules here look for individual departures from the reference.</p>
+<p>A flag identifies a delivery to investigate. A separate review supplies the fictional anomaly labels used later.</p>
+<label class="question" for="reference-answer">What extra information would you need to judge whether 27 minutes is unusual for a delivery on another route?</label>
+<textarea class="answer" id="reference-answer" data-answer="reference-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="reference"> I can explain what belongs in the reference.</label>
+</section>
+
+<section id="zscore">
+<h2>Calculate a signed z-score</h2>
+<ol>
+<li>Add the reference times and divide by four. The mean is <code>(18 + 18 + 22 + 22) / 4 = 20</code> minutes.</li>
+<li>Subtract 20 from each time to get <code>−2, −2, 2, 2</code>. Square and average the departures. These four values are the reference we are describing, so use population variance <code>(4 + 4 + 4 + 4) / 4 = 4</code>. Its square root gives a standard deviation of <strong>2 minutes</strong>.</li>
+<li>For the new 27-minute delivery, divide its distance from the mean by the standard deviation. The signed score is <code>(27 − 20) / 2 = 3.5</code>.</li>
+</ol>
+<p class="formula">z = (new time − mean) / standard deviation<br>Flag when |z| &gt; 2</p>
+<p>The sign gives the direction. For 12 minutes, <code>z = −4</code> and <code>|z| = 4</code>, so the rule flags it. For 24 minutes, <code>z = 2</code>; it sits exactly at the threshold and the strict comparison leaves it unflagged. If the reference standard deviation is zero, division is undefined.</p>
+<label class="question" for="z-answer">Calculate the signed z-score for 25 minutes. Show the subtraction and division, then decide whether to flag it.</label>
+<textarea class="answer" id="z-answer" data-answer="z-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="zscore"> I can calculate a score and apply the two-sided rule.</label>
+</section>
+
+<section id="iqr">
+<h2>Compare with IQR fences</h2>
+<p>Keep the same sorted reference <code>[18, 18, 22, 22]</code>. With the <strong>median of halves</strong> convention, the median of <code>[18, 18]</code> gives the first quartile Q1 = 18. The median of <code>[22, 22]</code> gives Q3 = 22. If the number of values is odd, leave out the middle observation before splitting.</p>
+<ol>
+<li>Subtract Q1 from Q3. The interquartile range is <code>22 − 18 = 4</code> minutes.</li>
+<li>Multiply the IQR by 1.5 to get 6. Subtract 6 from Q1 and add 6 to Q3. The fences are <code>18 − 6 = 12</code> and <code>22 + 6 = 28</code>.</li>
+<li>Flag only times strictly below 12 or strictly above 28. The 27-minute delivery stays inside the fences, and the 12-minute delivery lies on a fence. The IQR rule leaves both unflagged.</li>
+</ol>
+<p>The two rules use different measures of spread and different boundaries. The IQR depends on the quartiles, while the standard deviation uses every squared departure. The classroom explorer asks for a reference review if its IQR is zero.</p>
+<h3>Check both rules in Python</h3>
+<pre data-executable="true"><code>reference = [18, 18, 22, 22]
+mean = sum(reference) / len(reference)
+variance = sum((value - mean) ** 2 for value in reference) / len(reference)
+sd = variance ** 0.5
+for value in [12, 24, 27]:
+    z = (value - mean) / sd
+    print(value, z, abs(z) &gt; 2, value &lt; 12 or value &gt; 28)</code></pre>
+<p>Read each output as delivery time, signed z-score, z-score flag and IQR flag. The checkpoint uses the IQR fences you already calculated. Load <strong>Z-score detector</strong> in the <a href="#workspace">workspace</a> to see how the full program fits the reference. Then load <strong>IQR fences</strong> and set <code>baseline = [18, 18, 22, 22]</code> and <code>observations = [12, 24, 27]</code> to check those same three cases with calculated fences.</p>
+<label class="question" for="iqr-answer">Explain the different decisions for 27 minutes. Show the z-score comparison and where 27 falls relative to the IQR fences.</label>
+<textarea class="answer" id="iqr-answer" data-answer="iqr-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="iqr"> I can calculate IQR fences and compare them with the z-score rule.</label>
+</section>
+
+<section id="evaluation">
+<h2>Count errors using reviewed cases</h2>
+<p>The same reference gives each new delivery a score. An independent review supplies labels, based on information beyond duration. Use those labels after scoring to count correct flags (<strong>TP</strong>), false alarms (<strong>FP</strong>), missed anomalies (<strong>FN</strong>) and correctly unflagged deliveries (<strong>TN</strong>).</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Case</th><th scope="col">Minutes</th><th scope="col">Review label</th><th scope="col">z</th></tr></thead>
+<tbody>
+<tr><th scope="row">A</th><td>18</td><td>Usual</td><td>−1</td></tr>
+<tr><th scope="row">B</th><td>22</td><td>Usual</td><td>1</td></tr>
+<tr><th scope="row">C</th><td>24</td><td>Usual</td><td>2</td></tr>
+<tr><th scope="row">D</th><td>27</td><td>Anomaly</td><td>3.5</td></tr>
+<tr><th scope="row">E</th><td>12</td><td>Anomaly</td><td>−4</td></tr>
+<tr><th scope="row">F</th><td>25</td><td>Usual</td><td>2.5</td></tr>
+<tr><th scope="row">G</th><td>23</td><td>Anomaly</td><td>1.5</td></tr>
+<tr><th scope="row">H</th><td>20</td><td>Usual</td><td>0</td></tr>
+</tbody>
+</table></div>
+<p>At threshold 2, the rule flags D, E and F. D and E are true positives, F is a false alarm and G is a miss. A, B, C and H are true negatives.</p>
+<ul>
+<li><strong>Precision</strong> asks how many flags were correct. Divide TP by all flags: <code>2 / (2 + 1) = 2/3</code>.</li>
+<li><strong>Recall</strong> asks how many reviewed anomalies were flagged. Divide TP by all reviewed anomalies: <code>2 / (2 + 1) = 2/3</code>.</li>
+</ul>
+<p>These fractions have equal values here and answer different questions. When a denominator is zero, report the metric as undefined.</p>
+<p>Load and run <strong>Evaluation report</strong>. Find the line that assigns <code>flag</code> from the score and threshold, then find where <code>actual</code> is used to count an outcome.</p>
+<label class="question" for="evaluation-answer">Give the four counts at threshold 2. Which delivery is a false alarm, and which was missed? Explain the denominator in each fraction.</label>
+<textarea class="answer" id="evaluation-answer" data-answer="evaluation-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="evaluation"> I can use the review labels to count errors and calculate both metrics.</label>
+</section>
+
+<section id="practice">
+<h2>Change one input and explain the result</h2>
+<ol>
+<li>Keep the reference and the eight labelled deliveries fixed. Lower the z-score threshold from 2 to 1. Predict which cases change their flags and check what happens to A and B exactly at the new boundary.</li>
+<li>Write the four new counts and calculate precision and recall by hand.</li>
+<li>Change only <code>threshold = 1</code> in <strong>Evaluation report</strong> and run it. You can also use the <a href="#explorers">offline evaluation bench</a>.</li>
+<li>Explain the trade-off and connect it to Class 5. If a team has little time for reviews, what might make the new threshold costly? If missed incidents cost more, what changed in the team's favour?</li>
+</ol>
+<p><strong>Supported route</strong> Mark the flags for C, G, A and B together with your teacher. Fill in the rest of the counts and both denominators yourself.</p>
+<label class="question" for="practice-answer">Show the changed cases, the four counts and both fractions. Record your check and explain one cost of the new threshold.</label>
+<textarea class="answer" id="practice-answer" data-answer="practice-answer"></textarea>
+<label class="question" for="exit-answer">At the end of class, explain why a useful threshold on these eight cases should be checked with a separate set of deliveries.</label>
+<textarea class="answer" id="exit-answer" data-answer="exit-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="practice"> I changed a threshold and explained what happened to false alarms and misses.</label>
+<details><summary>30-minute self-study</summary>
+<p>Spend ten minutes predicting the counts, precision and recall at thresholds 3 and 4. Spend ten minutes checking in Python or the offline bench. Spend ten minutes explaining what happens at the boundary for 12 minutes and why one fraction is undefined at threshold 4.</p>
+<label class="question" for="homework-answer">Record the two sets of counts, both metric calculations and the boundary explanation.</label>
+<textarea class="answer" id="homework-answer" data-answer="homework-answer"></textarea>
+</details>
+<div class="actions"><button type="button" class="primary" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div>
+<p class="status" id="export-status" role="status"></p>
+</section>
+
+<section id="explorers">
+<h2>Check your hand calculations offline</h2>
+<div class="card"><h3>Offline detector explorer</h3><p>Fit a reference and inspect one query. Enter numbers separated by commas or whitespace, without Python brackets. Z-score needs at least 2 reference values; median-of-halves IQR needs at least 4. Select the method; only its labelled parameter is used. Controls do not execute or change the Python editor.</p><div class="grid"><div><div class="field"><label for="detector-method">Detection method</label><select id="detector-method" data-persist><option value="zscore" selected>Z-score — population SD</option><option value="iqr">IQR — median of halves</option></select></div><div class="field"><label for="reference-values">Reference values</label><textarea id="reference-values" data-persist>18, 18, 22, 22</textarea></div><div class="field"><label for="query-value">New observation</label><input id="query-value" type="number" step="any" value="27" data-persist></div></div><div><div class="field"><label for="z-threshold">Z-score threshold k — nonnegative</label><input id="z-threshold" type="number" min="0" step="any" value="2" data-persist></div><div class="field"><label for="iqr-factor">IQR fence multiplier — nonnegative</label><input id="iqr-factor" type="number" min="0" step="any" value="1.5" data-persist></div><p class="small">Keep the default reference to compare the two methods on the class data. Changing method does not replace your reference. Values at boundaries are not flagged. Zero spread returns an undefined detector.</p></div></div><div class="actions"><button type="button" class="primary" id="inspect">Fit reference and inspect query</button></div><p class="error" id="detector-error" role="alert"></p><p class="status" id="detector-status" role="status">Predict centre, spread and flag before calculating.</p><div id="detector-result" hidden><div class="results"><div class="metric"><strong id="centre-result"></strong><span id="centre-label">reference centre</span></div><div class="metric"><strong id="spread-result"></strong><span id="spread-label">reference spread</span></div><div class="metric"><strong id="flag-result"></strong><span>query result under chosen rule</span></div></div><p class="result-note" id="score-note"></p><p class="result-note" id="bounds-note"></p><p class="result-note" id="detector-note"></p><p class="notice">Displayed values are rounded to six decimals; very small positive magnitudes use scientific notation. The comparisons use full precision. A score/fence is a rule explanation, not an anomaly probability.</p></div></div>
+<div class="card"><h3>Offline labelled-case evaluation bench</h3><p>This bench always uses the eight labelled cases in the evaluation section and their separate [18,18,22,22] reference. It always uses the z-score rule; settings in the detector explorer do not change this set. Change the threshold to inspect tradeoffs, then record that this is practice/tuning.</p><div class="field"><label for="evaluation-threshold">Fixed-case z-score threshold k</label><input id="evaluation-threshold" type="number" min="0" step="any" value="2" data-persist></div><div class="actions"><button type="button" class="primary" id="evaluate-cases">Evaluate fixed labelled cases</button></div><p class="error" id="evaluation-error" role="alert"></p><p class="status" id="evaluation-status" role="status">Predict the four counts before evaluating.</p><div id="evaluation-result" hidden><div class="table-wrap"><table><thead><tr><th>Case</th><th>Value</th><th>z</th><th>Flag?</th><th>Actual anomaly?</th><th>Outcome</th></tr></thead><tbody id="case-rows"></tbody></table></div><p class="result-note" id="counts-note"></p><div class="table-wrap"><table><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody id="metric-rows"></tbody></table></div><p class="notice">Undefined means a zero denominator; it differs from a measured zero rate. Eight fictional labels cannot establish deployment performance. Labels evaluate flags and do not enter the score calculation.</p></div></div>
+</section>
+<section id="workspace"><h2>Your Python workspace.</h2><p><a href="../TL08/statistical_detector.py" download>Download z-score detector</a> · <a href="../TL08/iqr_detector.py" download>Download IQR comparison</a> · <a href="../TL08/evaluation_report.py" download>Download evaluation report</a></p><p><strong>Online:</strong> choose and Load example into editor, then Load Python, wait for Ready, and Run code. Use the editor for short runnable stages as well. Loading an example and loading Python are separate actions.</p><p><strong>Offline:</strong> open a downloaded program in IDLE with local Python 3 and choose Run → Run Module (F5), or use a configured terminal in its folder, such as <code>python statistical_detector.py</code>. All examples use built-ins only.</p><div class="field"><label for="example-choice">Choose a complete example</label><select id="example-choice" data-persist><option value="statistical_detector.py">Z-score detector — core</option><option value="iqr_detector.py">IQR fences — guided comparison</option><option value="evaluation_report.py">Evaluation report — fixed labelled cases</option></select></div><p class="notice">Loading replaces editor text. Download changes first. Undo restores the text before the latest example load only while this page stays open.</p><div class="actions"><button type="button" id="load-example">Load example into editor</button><button type="button" id="undo-example" disabled>Undo last example load</button></div><p class="status" id="example-status" role="status">Editor starts with the core detector, or your previously saved code.</p><label class="question" for="code-editor">Your editable Python code</label><textarea id="code-editor" class="editor" spellcheck="false" autocapitalize="off" autocomplete="off">&quot;&quot;&quot;TL8: flag unusual values relative to a separate reference baseline.
+
+Population SD describes this empirical baseline: divide squared deviations by n.
+Flag rule is strictly abs(z) &gt; threshold; equality is not flagged.
+Supply at least two finite reference numbers, finite queries and threshold &gt;= 0.
+Zero spread gives an undefined z-score, not a made-up normal/anomalous result.
+Fictional delivery minutes; Python 3, built-ins only. A flag does not prove a cause.
+&quot;&quot;&quot;
+
+baseline = [18, 18, 22, 22]
+observations = [18, 22, 24, 27, 12, 25, 23, 20]
+threshold = 2
+
+
+def fit_baseline(values):
+    mean = sum(values) / len(values)
+    squared_total = 0
+    for value in values:
+        deviation = value - mean
+        squared_total = squared_total + deviation ** 2
+    variance = squared_total / len(values)
+    standard_deviation = variance ** 0.5
+    return {&quot;mean&quot;: mean, &quot;variance&quot;: variance, &quot;sd&quot;: standard_deviation}
+
+
+def inspect_value(value, model, cutoff):
+    if model[&quot;sd&quot;] == 0:
+        return {&quot;value&quot;: value, &quot;z&quot;: None, &quot;flag&quot;: None}
+    z = (value - model[&quot;mean&quot;]) / model[&quot;sd&quot;]
+    flag = abs(z) &gt; cutoff
+    return {&quot;value&quot;: value, &quot;z&quot;: z, &quot;flag&quot;: flag}
+
+
+model = fit_baseline(baseline)
+print(&quot;Reference mean:&quot;, model[&quot;mean&quot;])
+print(&quot;Reference population SD:&quot;, model[&quot;sd&quot;])
+print(&quot;Rule: abs(z) &gt;&quot;, threshold, &quot;(boundary equality is not flagged)&quot;)
+results = []
+for value in observations:
+    result = inspect_value(value, model, threshold)
+    results.append(result)
+    if result[&quot;z&quot;] is None:
+        print(value, &quot;| Undefined z-score: reference spread is zero; review the baseline.&quot;)
+    else:
+        print(value, &quot;| z:&quot;, round(result[&quot;z&quot;], 6), &quot;| Flag:&quot;, result[&quot;flag&quot;])
+print(&quot;Baseline was fitted separately; the new observations did not change it.&quot;)
+print(&quot;A score measures departure from this reference, not the probability of wrongdoing.&quot;)
+</textarea><div class="actions"><button type="button" id="load-python">Load Python (internet required)</button><button type="button" class="primary" id="run-python" disabled>Run code</button><button type="button" id="stop-python" disabled>Stop / reset Python</button><button type="button" id="download-code">Download my code</button></div><p class="status" id="python-status" role="status">Python is not loaded. Editing and downloading work offline.</p><pre class="output" id="python-output" aria-label="Python output" aria-live="polite">Your Python output will appear here.</pre><p class="notice">Each Run uses fresh Python variables. Stop / reset discards the runtime; load it again before running. Browser saving may be restricted; export answers and download final code before closing.</p></section>
+<footer><p><a href="../Class05/index.html">← Class 5</a> · <a href="../index.html#sessions">Course homepage</a></p><p>Read more in the original <a href="../TL08/index.html">statistical anomaly detection lesson</a>.</p></footer>
+</main>
+</div>
+<script type="application/json" id="python-examples">{"statistical_detector.py": "\"\"\"TL8: flag unusual values relative to a separate reference baseline.\n\nPopulation SD describes this empirical baseline: divide squared deviations by n.\nFlag rule is strictly abs(z) > threshold; equality is not flagged.\nSupply at least two finite reference numbers, finite queries and threshold >= 0.\nZero spread gives an undefined z-score, not a made-up normal/anomalous result.\nFictional delivery minutes; Python 3, built-ins only. A flag does not prove a cause.\n\"\"\"\n\nbaseline = [18, 18, 22, 22]\nobservations = [18, 22, 24, 27, 12, 25, 23, 20]\nthreshold = 2\n\n\ndef fit_baseline(values):\n    mean = sum(values) / len(values)\n    squared_total = 0\n    for value in values:\n        deviation = value - mean\n        squared_total = squared_total + deviation ** 2\n    variance = squared_total / len(values)\n    standard_deviation = variance ** 0.5\n    return {\"mean\": mean, \"variance\": variance, \"sd\": standard_deviation}\n\n\ndef inspect_value(value, model, cutoff):\n    if model[\"sd\"] == 0:\n        return {\"value\": value, \"z\": None, \"flag\": None}\n    z = (value - model[\"mean\"]) / model[\"sd\"]\n    flag = abs(z) > cutoff\n    return {\"value\": value, \"z\": z, \"flag\": flag}\n\n\nmodel = fit_baseline(baseline)\nprint(\"Reference mean:\", model[\"mean\"])\nprint(\"Reference population SD:\", model[\"sd\"])\nprint(\"Rule: abs(z) >\", threshold, \"(boundary equality is not flagged)\")\nresults = []\nfor value in observations:\n    result = inspect_value(value, model, threshold)\n    results.append(result)\n    if result[\"z\"] is None:\n        print(value, \"| Undefined z-score: reference spread is zero; review the baseline.\")\n    else:\n        print(value, \"| z:\", round(result[\"z\"], 6), \"| Flag:\", result[\"flag\"])\nprint(\"Baseline was fitted separately; the new observations did not change it.\")\nprint(\"A score measures departure from this reference, not the probability of wrongdoing.\")\n", "iqr_detector.py": "\"\"\"TL8 guided comparison: median-of-halves IQR fences.\n\nQuartiles use sorted lower/upper halves, excluding the middle item for odd n.\nUse at least four finite reference values and a finite multiplier >= 0.\nOther software may use different quartile conventions on the same small dataset.\nStrictly outside the fences is flagged; equality is not. Zero IQR is undefined\nunder this teaching policy and needs review rather than an automatic class.\nPython 3; built-ins only. This rule detects point departures, not their causes.\n\"\"\"\n\nbaseline = [10, 11, 12, 13, 14, 15, 16, 17]\nobservations = [5.5, 6, 10, 18, 21.5, 22, 30]\nmultiplier = 1.5\n\n\ndef median(values):\n    ordered = sorted(values)\n    middle = len(ordered) // 2\n    if len(ordered) % 2 == 1:\n        return ordered[middle]\n    return (ordered[middle - 1] + ordered[middle]) / 2\n\n\ndef fit_fences(values, factor):\n    ordered = sorted(values)\n    middle = len(ordered) // 2\n    lower_half = ordered[:middle]\n    if len(ordered) % 2 == 1:\n        upper_half = ordered[middle + 1:]\n    else:\n        upper_half = ordered[middle:]\n    q1 = median(lower_half)\n    q3 = median(upper_half)\n    iqr = q3 - q1\n    return {\"q1\": q1, \"q3\": q3, \"iqr\": iqr,\n            \"lower\": q1 - factor * iqr, \"upper\": q3 + factor * iqr}\n\n\nmodel = fit_fences(baseline, multiplier)\nprint(\"Q1:\", model[\"q1\"], \"Q3:\", model[\"q3\"], \"IQR:\", model[\"iqr\"])\nprint(\"Fences:\", model[\"lower\"], \"to\", model[\"upper\"])\nresults = []\nfor value in observations:\n    if model[\"iqr\"] == 0:\n        flag = None\n        print(value, \"| Undefined IQR detector: reference IQR is zero; review the baseline.\")\n    else:\n        flag = value \u003c model[\"lower\"] or value > model[\"upper\"]\n        print(value, \"| Flag:\", flag)\n    results.append({\"value\": value, \"flag\": flag})\nprint(\"Fences depend on reference data, multiplier, and quartile convention.\")\n", "evaluation_report.py": "\"\"\"TL8: evaluate flags against independently supplied fictional case labels.\n\nThe fixed reference is separate from this illustrative labelled comparison set.\nChanging thresholds on this set is practice/tuning, not an unbiased final test.\nLabels are supplied for evaluation and never enter fitting or scoring.\nMetrics with zero denominators are None (undefined), not a fabricated zero.\nPython 3; built-ins only. Population SD and strict abs(z) > threshold as in core.\n\"\"\"\n\nbaseline = [18, 18, 22, 22]\nthreshold = 2\ncases = [\n    {\"name\": \"A\", \"value\": 18, \"actual\": False},\n    {\"name\": \"B\", \"value\": 22, \"actual\": False},\n    {\"name\": \"C\", \"value\": 24, \"actual\": False},\n    {\"name\": \"D\", \"value\": 27, \"actual\": True},\n    {\"name\": \"E\", \"value\": 12, \"actual\": True},\n    {\"name\": \"F\", \"value\": 25, \"actual\": False},\n    {\"name\": \"G\", \"value\": 23, \"actual\": True},\n    {\"name\": \"H\", \"value\": 20, \"actual\": False},\n]\n\n\ndef safe_ratio(numerator, denominator):\n    if denominator == 0:\n        return None\n    return numerator / denominator\n\n\nmean = sum(baseline) / len(baseline)\nsquared_total = 0\nfor value in baseline:\n    squared_total = squared_total + (value - mean) ** 2\nsd = (squared_total / len(baseline)) ** 0.5\ncounts = {\"TP\": 0, \"FP\": 0, \"FN\": 0, \"TN\": 0}\nrows = []\nmetrics = None\nif sd == 0:\n    print(\"Undefined detector: reference spread is zero; no metrics calculated.\")\nelse:\n    for case in cases:\n        z = (case[\"value\"] - mean) / sd\n        flag = abs(z) > threshold\n        if flag:\n            if case[\"actual\"]:\n                outcome = \"TP\"\n            else:\n                outcome = \"FP\"\n        else:\n            if case[\"actual\"]:\n                outcome = \"FN\"\n            else:\n                outcome = \"TN\"\n        counts[outcome] = counts[outcome] + 1\n        rows.append({\"name\": case[\"name\"], \"z\": z, \"flag\": flag, \"outcome\": outcome})\n        print(case[\"name\"], \"| z:\", z, \"| Flag:\", flag, \"| Actual anomaly:\", case[\"actual\"], \"|\", outcome)\n    tp = counts[\"TP\"]\n    fp = counts[\"FP\"]\n    fn = counts[\"FN\"]\n    tn = counts[\"TN\"]\n    metrics = {\"precision\": safe_ratio(tp, tp + fp), \"recall\": safe_ratio(tp, tp + fn),\n               \"specificity\": safe_ratio(tn, tn + fp), \"false_positive_rate\": safe_ratio(fp, fp + tn),\n               \"accuracy\": safe_ratio(tp + tn, tp + fp + fn + tn),\n               \"f1\": safe_ratio(2 * tp, 2 * tp + fp + fn)}\n    print(\"Counts:\", counts)\n    for name in metrics:\n        if metrics[name] is None:\n            print(name, \": undefined (zero denominator)\")\n        else:\n            print(name, \":\", round(metrics[name], 6))\nprint(\"Threshold tuning needs a separate final evaluation set for performance claims.\")\n"}</script>
+<script>"use strict";
+const byId=id=>document.getElementById(id);
+const storageKey="aptech-ai-ml-class06-v1";
+const answerFields=Array.from(document.querySelectorAll("[data-answer]"));
+const completions=Array.from(document.querySelectorAll("[data-complete]"));
+const persisted=Array.from(document.querySelectorAll("[data-persist]"));
+const examples=JSON.parse(byId("python-examples").textContent);
+let canSave=true,undoCode=null;
+function updateProgress(){const count=completions.filter(field=>field.checked).length;byId("progress").max=completions.length;byId("progress").value=count;byId("progress-label").textContent=count+" of "+completions.length+" activities marked complete";}
+function state(){return {answers:Object.fromEntries(answerFields.map(field=>[field.dataset.answer,field.value])),completed:Object.fromEntries(completions.map(field=>[field.dataset.complete,field.checked])),inputs:Object.fromEntries(persisted.map(field=>[field.id,field.value])),code:byId("code-editor").value};}
+function save(){updateProgress();if(!canSave)return;try{localStorage.setItem(storageKey,JSON.stringify(state()));byId("save-status").textContent="Saved in this browser. Export to keep a portable copy.";}catch(error){canSave=false;byId("save-status").textContent="Browser saving unavailable. Export before closing.";}}
+try{const probe=storageKey+"-probe";localStorage.setItem(probe,"1");localStorage.removeItem(probe);const previous=JSON.parse(localStorage.getItem(storageKey)||"null");if(previous){answerFields.forEach(field=>{if(typeof previous.answers?.[field.dataset.answer]==="string")field.value=previous.answers[field.dataset.answer];});completions.forEach(field=>{field.checked=previous.completed?.[field.dataset.complete]===true;});persisted.forEach(field=>{if(typeof previous.inputs?.[field.id]==="string")field.value=previous.inputs[field.id];});if(typeof previous.code==="string")byId("code-editor").value=previous.code;}byId("save-status").textContent="Answers save in this browser. Export before changing devices.";}catch(error){canSave=false;byId("save-status").textContent="Browser saving unavailable. Export before closing.";}
+[...answerFields,byId("code-editor")].forEach(field=>field.addEventListener("input",save));completions.forEach(field=>field.addEventListener("change",save));updateProgress();
+function download(filename,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const link=document.createElement("a");link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+document.querySelectorAll("[data-export]").forEach(button=>button.addEventListener("click",()=>{const lines=["CLASS 6 — MY ANSWERS","Exported: "+new Date().toLocaleString(),""];answerFields.forEach(field=>{const label=document.querySelector('label[for="'+field.id+'"]');lines.push(label?label.textContent.trim():field.dataset.answer,field.value.trim()||"[Not answered]","");});lines.push("PYTHON EDITOR",byId("code-editor").value,"","REFERENCE AND THRESHOLD INPUTS");persisted.forEach(field=>{const label=document.querySelector('label[for="'+field.id+'"]');lines.push((label?label.textContent.trim():field.id)+": "+(field.value||"[Blank]"));});lines.push("","Z-score uses population SD; IQR uses median of halves, excluding the odd middle item.","Strict comparisons: boundary equality is not flagged. Flags do not establish causes.","Record observed outputs and support needed in your answers. No work is submitted automatically.");download("class-06-my-answers.txt",lines.join("\n"),"text/plain;charset=utf-8");byId("export-status").textContent="Your answer download was requested. Keep it with your final Python file.";}));
+document.querySelectorAll("[data-print]").forEach(button=>button.addEventListener("click",()=>window.print()));
+byId("download-code").addEventListener("click",()=>download("my_class_06.py",byId("code-editor").value+"\n","text/x-python;charset=utf-8"));
+byId("load-example").addEventListener("click",()=>{const name=byId("example-choice").value;if(!Object.prototype.hasOwnProperty.call(examples,name)){byId("example-status").textContent="Choose one of the three supplied examples.";return;}undoCode=byId("code-editor").value;byId("code-editor").value=examples[name];byId("undo-example").disabled=false;const guidance=name==="iqr_detector.py"?"This uses median-of-halves quartiles and a different default reference. ":name==="evaluation_report.py"?"This evaluates fixed labelled cases with a separate z-score reference. ":"This fits population SD on reference values and scores new queries. ";byId("example-status").textContent="Loaded "+name+". "+guidance+"Predict before running; Undo retains your previous text.";save();});
+byId("undo-example").addEventListener("click",()=>{if(undoCode===null)return;byId("code-editor").value=undoCode;undoCode=null;byId("undo-example").disabled=true;byId("example-status").textContent="Restored editor text from before the latest example load. Download to keep a copy.";save();});
+
+const numericPattern=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+function parseFinite(raw){const token=raw.trim(),number=Number(token);if(!numericPattern.test(token)||!Number.isFinite(number))throw Error("Enter finite decimal numbers; blanks, text, Infinity and NaN are not valid values.");return number;}
+function readNumber(id,nonnegative=false){const number=parseFinite(byId(id).value);if(nonnegative&&number<0)throw Error("Thresholds and fence multipliers must be zero or positive.");return number;}
+function readReference(){const raw=byId("reference-values").value.trim();if(!raw||raw.split(",").some(part=>!part.trim()))throw Error("Enter reference numbers separated by commas or whitespace, without empty comma entries or Python brackets.");return raw.split(/[\s,]+/).map(parseFinite);}
+function fitZ(values){
+    const mean=values.reduce((total,value)=>total+value,0)/values.length;
+    const squaredTotal=values.reduce((total,value)=>total+(value-mean)**2,0),variance=squaredTotal/values.length,sd=Math.sqrt(variance);
+    if(!Number.isFinite(mean)||!Number.isFinite(sd)||(sd===0&&values.some(value=>value!==mean)))throw Error("This numeric scale overflows or loses the reference spread. Rescale all values in a common unit and retry.");
+    return {mean,variance,sd};
+}
+function inspectZ(value,model,cutoff){if(model.sd===0)return {value,z:null,flag:null};const z=(value-model.mean)/model.sd;if(!Number.isFinite(z))throw Error("This numeric scale overflows the score. Rescale reference and query together and retry.");return {value,z,flag:Math.abs(z)>cutoff};}
+function median(values){const ordered=[...values].sort((a,b)=>a-b),middle=Math.floor(ordered.length/2);return ordered.length%2===1?ordered[middle]:(ordered[middle-1]+ordered[middle])/2;}
+function fitIQR(values,factor){const ordered=[...values].sort((a,b)=>a-b),middle=Math.floor(ordered.length/2),q1=median(ordered.slice(0,middle)),q3=median(ordered.slice(middle+(ordered.length%2))),iqr=q3-q1,lower=q1-factor*iqr,upper=q3+factor*iqr;if(![q1,q3,iqr,lower,upper].every(Number.isFinite))throw Error("This numeric scale overflows the fences. Rescale all values in a common unit and retry.");return {q1,q3,iqr,lower,upper};}
+function inspectIQR(value,model){return {value,flag:model.iqr===0?null:value<model.lower||value>model.upper};}
+function safeRatio(numerator,denominator){return denominator===0?null:numerator/denominator;}
+const labelledCases=[{name:"A",value:18,actual:false},{name:"B",value:22,actual:false},{name:"C",value:24,actual:false},{name:"D",value:27,actual:true},{name:"E",value:12,actual:true},{name:"F",value:25,actual:false},{name:"G",value:23,actual:true},{name:"H",value:20,actual:false}];
+function evaluateSet(reference,cases,threshold){
+    const model=fitZ(reference),rows=[],counts={TP:0,FP:0,FN:0,TN:0};if(model.sd===0)return {model,rows,counts,metrics:null};
+    for(const item of cases){const scored=inspectZ(item.value,model,threshold),outcome=scored.flag?(item.actual?"TP":"FP"):(item.actual?"FN":"TN");counts[outcome]++;rows.push({...item,...scored,outcome});}
+    const {TP:tp,FP:fp,FN:fn,TN:tn}=counts;
+    const metrics={precision:safeRatio(tp,tp+fp),recall:safeRatio(tp,tp+fn),specificity:safeRatio(tn,tn+fp),false_positive_rate:safeRatio(fp,fp+tn),accuracy:safeRatio(tp+tn,tp+fp+fn+tn),f1:safeRatio(2*tp,2*tp+fp+fn)};
+    return {model,rows,counts,metrics};
+}
+function formatNumber(value){if(value===null)return "Undefined";const magnitude=Math.abs(value);if(magnitude>0&&(magnitude<1e-6||magnitude>=1e12))return value.toExponential(3);return String(Number(value.toFixed(6)));}
+function clearDetector(){byId("detector-result").hidden=true;byId("detector-error").textContent="";byId("detector-status").textContent="Inputs changed. Predict the reference, score/fences and query flag, then calculate.";}
+function clearEvaluation(){byId("evaluation-result").hidden=true;byId("case-rows").textContent="";byId("metric-rows").textContent="";byId("evaluation-error").textContent="";byId("evaluation-status").textContent="Threshold changed. Predict four counts, then evaluate.";}
+persisted.forEach(field=>{const handler=()=>{if(field.id==="evaluation-threshold")clearEvaluation();else if(field.id!=="example-choice")clearDetector();save();};field.addEventListener("input",handler);field.addEventListener("change",handler);});
+function addRow(target,values){const row=document.createElement("tr");for(const value of values){const cell=document.createElement("td");cell.textContent=String(value);row.appendChild(cell);}byId(target).appendChild(row);}
+byId("inspect").addEventListener("click",()=>{clearDetector();try{
+    const method=byId("detector-method").value;if(!["zscore","iqr"].includes(method))throw Error("Choose Z-score or IQR.");
+    const reference=readReference(),value=readNumber("query-value");if(reference.length<(method==="zscore"?2:4))throw Error(method==="zscore"?"Z-score needs at least two reference values.":"Median-of-halves IQR needs at least four reference values.");
+    let flag;
+    if(method==="zscore"){
+        const threshold=readNumber("z-threshold",true),model=fitZ(reference),result=inspectZ(value,model,threshold);flag=result.flag;
+        byId("centre-label").textContent="reference mean";byId("spread-label").textContent="reference population SD";byId("centre-result").textContent=formatNumber(model.mean);byId("spread-result").textContent=formatNumber(model.sd);
+        byId("score-note").textContent="Signed z-score: "+formatNumber(result.z)+". Rule: abs(z) > "+formatNumber(threshold)+".";
+        byId("bounds-note").textContent=model.sd===0?"No z-score boundaries are used because reference spread is zero.":"Inclusive no-flag interval: mean ± k × SD. Boundary equality is not flagged.";
+    }else{
+        const model=fitIQR(reference,readNumber("iqr-factor",true));flag=inspectIQR(value,model).flag;
+        byId("centre-label").textContent="lower quartile Q1";byId("spread-label").textContent="interquartile range";byId("centre-result").textContent=formatNumber(model.q1);byId("spread-result").textContent=formatNumber(model.iqr);
+        byId("score-note").textContent="Q3: "+formatNumber(model.q3)+". Quartiles use sorted halves, excluding the odd middle item.";
+        byId("bounds-note").textContent="Lower fence: "+formatNumber(model.lower)+"; upper fence: "+formatNumber(model.upper)+". Strictly outside is flagged; equality is not.";
+    }
+    byId("flag-result").textContent=flag===null?"Undefined":flag?"Flag":"No flag";
+    byId("detector-note").textContent=flag===null?"Reference spread is zero under this method. Review the baseline; no normal/anomalous classification was made.":"The query was compared with a separately fitted reference. A flag identifies a rule departure, not its cause or a confirmed actual label.";
+    byId("detector-result").hidden=false;byId("detector-status").textContent="Calculated using "+reference.length+" reference values. Match the method, reference, query and parameter with Python.";save();
+}catch(error){byId("detector-error").textContent=error.message;byId("detector-status").textContent="No result calculated. Correct the inputs and retry.";}});
+byId("evaluate-cases").addEventListener("click",()=>{clearEvaluation();try{
+    const result=evaluateSet([18,18,22,22],labelledCases,readNumber("evaluation-threshold",true));
+    result.rows.forEach(row=>addRow("case-rows",[row.name,row.value,formatNumber(row.z),row.flag?"Yes":"No",row.actual?"Yes":"No",row.outcome]));
+    byId("counts-note").textContent=Object.entries(result.counts).map(([name,count])=>name+"="+count).join(" · ");
+    Object.entries(result.metrics).forEach(([name,value])=>addRow("metric-rows",[name.replaceAll("_"," "),formatNumber(value)]));
+    byId("evaluation-result").hidden=false;byId("evaluation-status").textContent="Eight fictional cases evaluated with a separate fixed reference. Changing thresholds here is practice/tuning, not a new independent final test.";save();
+}catch(error){byId("evaluation-error").textContent=error.message;byId("evaluation-status").textContent="No report calculated. Correct the threshold and retry.";}});
+
+let pythonWorker=null,workerUrl=null,pythonReady=false,pythonRunning=false,loadTimer=null,runTimer=null;
+const pythonSource=String.raw`let pyodide;
+const base="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+self.onmessage=async event=>{
+  const msg=event.data;
+  if(msg.type==="load"){
+    try{importScripts(base+"pyodide.js");pyodide=await loadPyodide({indexURL:base,stdout:text=>self.postMessage({type:"output",text}),stderr:text=>self.postMessage({type:"output",text})});self.postMessage({type:"ready"});}
+    catch(error){self.postMessage({type:"load-error",text:String(error)});}
+  }else if(msg.type==="run"&&pyodide){
+    let globals;
+    try{globals=pyodide.toPy({});globals.set("__name__","__main__");const result=await pyodide.runPythonAsync(msg.code,{globals});if(result&&typeof result.destroy==="function")result.destroy();self.postMessage({type:"done"});}
+    catch(error){self.postMessage({type:"execution-error",text:String(error)});}
+    finally{if(globals)globals.destroy();}
+  }
+};`;
+function pythonButtons(){byId("load-python").disabled=!!pythonWorker;byId("run-python").disabled=!pythonReady||pythonRunning;byId("stop-python").disabled=!pythonWorker;}
+function stopPython(message){clearTimeout(loadTimer);clearTimeout(runTimer);if(pythonWorker)pythonWorker.terminate();if(workerUrl)URL.revokeObjectURL(workerUrl);pythonWorker=null;workerUrl=null;pythonReady=false;pythonRunning=false;pythonButtons();byId("python-status").textContent=message;}
+function finishRun(message){clearTimeout(runTimer);pythonRunning=false;pythonButtons();byId("python-status").textContent=message;}
+byId("load-python").addEventListener("click",()=>{byId("python-status").textContent="Loading Python from jsDelivr. Keep your internet connection available…";byId("python-output").textContent="";try{workerUrl=URL.createObjectURL(new Blob([pythonSource],{type:"application/javascript"}));pythonWorker=new Worker(workerUrl);pythonButtons();pythonWorker.onmessage=event=>{const msg=event.data;if(msg.type==="ready"){clearTimeout(loadTimer);pythonReady=true;pythonButtons();byId("python-status").textContent="Python is ready. Predict the output, then press Run code.";}else if(msg.type==="output"){if(byId("python-output").textContent.length>50000){stopPython("Stopped: output limit reached. Reduce repeated output, then reload Python.");return;}byId("python-output").textContent+=msg.text+"\n";}else if(msg.type==="done"){if(!byId("python-output").textContent)byId("python-output").textContent="The program finished without displayed output. Use print(...) to display a value.";finishRun("Finished. Explain what the output means before changing the code.");}else if(msg.type==="execution-error"){byId("python-output").textContent+=msg.text+"\n";finishRun("Python reported an error. Read the last line, find the cause, and try again.");}else if(msg.type==="load-error"){byId("python-output").textContent=msg.text;stopPython("Python could not load. Check your connection or download the code to run locally.");}};pythonWorker.onerror=event=>{byId("python-output").textContent=event.message||"The browser could not start the Python runtime.";stopPython("Python could not start here. Try another modern browser or run the downloaded code locally.");};loadTimer=setTimeout(()=>stopPython("Loading timed out. Retry with internet, or download the code to run locally."),60000);pythonWorker.postMessage({type:"load"});}catch(error){byId("python-output").textContent=String(error);stopPython("This browser could not start Python. Download the code to run locally.");}});
+byId("run-python").addEventListener("click",()=>{if(!pythonReady||pythonRunning||!pythonWorker)return;pythonRunning=true;pythonButtons();byId("python-output").textContent="";byId("python-status").textContent="Running your Python code…";save();runTimer=setTimeout(()=>stopPython("Stopped after 15 seconds. Check for an endless loop, then load Python again."),15000);pythonWorker.postMessage({type:"run",code:byId("code-editor").value});});
+byId("stop-python").addEventListener("click",()=>stopPython("Python stopped. Load it again when you are ready."));
+byId("code-editor").addEventListener("keydown",event=>{if(event.key==="Tab"){event.preventDefault();const editor=event.currentTarget;editor.setRangeText("    ",editor.selectionStart,editor.selectionEnd,"end");save();}});
+
+</script>
+</body>
+</html>

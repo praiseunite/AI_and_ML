@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Class 5 · Bayesian networks and decisions</title>
+<style>/* COURSE_STYLE */</style>
+</head>
+<body><div class="layout">
+<aside class="sidebar" aria-label="Lesson navigation">
+<div class="brand">AI + ML / PYTHON</div>
+<p class="small"><a href="../index.html#sessions">Course homepage</a> · <a href="../TL04/index.html">Class 4</a></p>
+<h2>Bayesian networks</h2>
+<p class="small">Class 5 · 2 hours</p>
+<nav class="nav">
+<a href="#model">Graph and probability table</a>
+<a href="#posterior">Calculate the posterior</a>
+<a href="#methods">Compare inference methods</a>
+<a href="#decision">Calculate expected losses</a>
+<a href="#practice">Independent calculation</a>
+<a href="#explorer">Offline explorer</a>
+<a href="#workspace">Python workspace</a>
+</nav>
+<div class="sidebar-tools"><p class="small" id="progress-label">0 of 5 activities marked complete</p><progress id="progress" max="5" value="0" aria-labelledby="progress-label"></progress><button type="button" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button><p class="save-status" id="save-status" role="status">Checking local saving…</p></div>
+</aside>
+<main>
+<header id="start">
+<p class="small"><a href="../index.html#sessions">Course homepage</a> / Class 5</p>
+<h1>How does new evidence change a decision?</h1>
+<p class="lead">Read a Bayesian network, update a probability by hand and in Python, then compare the expected costs of two classroom actions.</p>
+<p>We use a single fictional diagnosis example throughout. The condition, probabilities and costs are invented for this exercise.</p>
+<details><summary>Two-hour class plan</summary>
+<div class="table-wrap"><table><thead><tr><th scope="col">Minutes</th><th scope="col">Activity</th></tr></thead><tbody>
+<tr><td>0–10</td><td>Recall conditional probability. Identify the group after the vertical bar.</td></tr>
+<tr><td>10–30</td><td>Draw the graph and read the prior and conditional probability tables.</td></tr>
+<tr><td>30–55</td><td>Calculate two joint weights, the evidence total and the posterior. Check missing evidence.</td></tr>
+<tr><td>55–60</td><td>Break</td></tr>
+<tr><td>60–80</td><td>Run exact inference in Python and compare enumeration, elimination and sampling.</td></tr>
+<tr><td>80–95</td><td>Calculate expected losses and change one cost.</td></tr>
+<tr><td>95–110</td><td>Calculate a new case independently, then check it in Python.</td></tr>
+<tr><td>110–120</td><td>Discuss development and validation, explain one result and export your work.</td></tr>
+</tbody></table></div></details>
+<p>Read <code>P(Test positive | Condition)</code> as “the chance of a positive test among cases that have the condition.” Read <code>P(Condition | Test positive)</code> as “the chance of the condition among cases with a positive test.”</p>
+<div class="mobile-tools"><button type="button" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div>
+</header>
+
+<section id="model">
+<h2>1. Read the graph and the numbers</h2>
+<p>A <strong>Bayesian network</strong> represents uncertain variables as nodes. Arrows identify which parent variables each probability table depends on. The graph is directed and acyclic, so following arrows cannot return to the starting node.</p>
+<!-- DIAGNOSIS_GRAPH -->
+<p>Condition (<strong>C</strong>) is the root. Its <strong>prior</strong> is the probability before observing this case: P(C=True) = 0.05, so P(C=False) = 1 − 0.05 = 0.95. The conditional probability tables give separate probabilities for Symptom (<strong>S</strong>) and Test (<strong>T</strong>) within each Condition state.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Condition state</th><th scope="col">S present</th><th scope="col">S absent</th><th scope="col">T positive</th><th scope="col">T negative</th></tr></thead><tbody>
+<tr><th scope="row">True</th><td>0.80</td><td>0.20</td><td>0.90</td><td>0.10</td></tr>
+<tr><th scope="row">False</th><td>0.20</td><td>0.80</td><td>0.10</td><td>0.90</td></tr>
+</tbody></table></div>
+<p>To find P(T negative | C=False), use the no-condition row and the Test column. A negative result is the complement of a positive result, so 1 − 0.10 = 0.90. For each row, the two Symptom probabilities sum to 1 and the two Test probabilities sum to 1 separately.</p>
+<p>We assume Symptom and Test are <strong>conditionally independent given Condition</strong>. Once you fix the Condition row, multiply the two observation probabilities. Without fixing the row, the shared parent can make the observations associated.</p>
+<p class="formula">P(C, S, T) = P(C) × P(S | C) × P(T | C)</p>
+<label class="question" for="table-answer">Find the probability of a negative test if the condition is present. Which row did you use, and what is the complement calculation?</label>
+<textarea class="answer" id="table-answer" data-answer="table-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="model"> I can read the graph and select the correct probability.</label>
+</section>
+
+<section id="posterior">
+<h2>2. Calculate the posterior by hand</h2>
+<p>Suppose the symptom is present and the test is positive. Use both rows because either Condition state could produce these observations.</p>
+<ol>
+<li><strong>Find the weight with the condition.</strong> Start with the prior 0.05. Multiply by the chance of a present symptom (0.80) and a positive test (0.90). The product is <code>0.05 × 0.80 × 0.90 = 0.036</code>.</li>
+<li><strong>Find the weight without the condition.</strong> Start with 0.95 and use the second row: <code>0.95 × 0.20 × 0.10 = 0.019</code>.</li>
+<li><strong>Add the weights.</strong> The evidence probability is <code>0.036 + 0.019 = 0.055</code>. This is the chance of seeing both observations across the two possible Condition states.</li>
+<li><strong>Divide.</strong> The posterior is the condition-and-evidence weight divided by all the evidence weight: <code>0.036 / 0.055 = 36/55 ≈ 0.6545, or 65.45%</code>.</li>
+</ol>
+<div class="card">
+<h3>What if the symptom was never recorded?</h3>
+<p>Use <code>None</code> for an unobserved value and <code>False</code> for an observed negative value. When the symptom is unobserved, add over both possible symptom states in each Condition row. Their probabilities sum to 1, so the symptom contributes a factor of 1. This is <strong>marginalisation</strong>.</p>
+<p>With only a positive test, the weights are <code>0.05 × 1 × 0.90 = 0.045</code> and <code>0.95 × 1 × 0.10 = 0.095</code>. The new posterior is <code>0.045 / (0.045 + 0.095) ≈ 0.3214, or 32.14%</code>.</p>
+<p>Imagine 1,000 cases under the model. The 50 with the condition contribute about 45 positives. The 950 without it contribute about 95 positives. That makes 45 out of 140 positive tests, which is the same 32.14%. Those group sizes show how the <strong>base rate</strong> affects the posterior.</p>
+</div>
+<p>If the evidence total is zero, the model assigns zero probability to those observations and the posterior is undefined.</p>
+<label class="question" for="posterior-answer">Show the two weights and denominator for both-positive evidence. Then explain why a test with 90% sensitivity gives a posterior of only about 32% when it is the only observation.</label>
+<textarea class="answer" id="posterior-answer" data-answer="posterior-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="posterior"> I can calculate and explain a posterior.</label>
+</section>
+
+<section id="methods">
+<h2>3. Check the calculation in Python</h2>
+<p>Find the same prior, table values, products and denominator in this runnable checkpoint.</p>
+<pre data-executable="true"><code>condition_weight = 0.05 * 0.80 * 0.90
+no_condition_weight = 0.95 * 0.20 * 0.10
+evidence_weight = condition_weight + no_condition_weight
+posterior = condition_weight / evidence_weight
+print(round(posterior * 100, 2))</code></pre>
+<ol>
+<li>Paste the checkpoint into the <a href="#workspace">Python workspace</a> or run it locally. Compare the printed percentage with your hand result.</li>
+<li>Load <strong>Medical reasoning — core</strong>. Trace one table lookup and one multiplication. Run it, then change only <code>symptom_evidence</code> from <code>True</code> to <code>None</code>. Match the result to the test-only calculation.</li>
+<li>Load <strong>Eight-world enumeration — guided check</strong>. Run its default case and point out the two complete assignments that match both observations. Compare its posterior with the core file's default result.</li>
+</ol>
+<div class="table-wrap"><table><thead><tr><th scope="col">Method</th><th scope="col">What it does in this model</th></tr></thead><tbody>
+<tr><th scope="row">Exact enumeration</th><td>Checks all 2 × 2 × 2 = 8 complete assignments. Adds weights of assignments compatible with the evidence, then divides.</td></tr>
+<tr><th scope="row">Exact variable elimination</th><td>Multiplies relevant factors and sums out unobserved variables before forming the final answer. For an unobserved Symptom, the sum of its two probabilities within a Condition row is 1. This avoids looping over both symptom values in every complete assignment.</td></tr>
+<tr><th scope="row">Approximate rejection sampling</th><td>Generates cases from the network, keeps cases that match the evidence and uses the fraction of kept cases with the condition. Both-positive evidence occurs with probability 0.055 here, so 1,000 draws give about 55 matches on average. The count and estimate vary across runs.</td></tr>
+</tbody></table></div>
+<label class="question" for="methods-answer">Record the two default exact results. Which method can give a different estimate on a second run, and why might rare evidence make that method slow?</label>
+<textarea class="answer" id="methods-answer" data-answer="methods-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="methods"> I matched a hand calculation to Python and can compare the three methods.</label>
+</section>
+
+<section id="decision">
+<h2>4. Compare the expected losses</h2>
+<p>Use the same both-positive case. Its posterior is <code>36/55</code>, so the probability of no condition is <code>19/55</code>. The following losses are invented units for this classroom simulation.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Classroom action</th><th scope="col">Condition present</th><th scope="col">Condition absent</th></tr></thead><tbody>
+<tr><th scope="row">Request review</th><td>0</td><td>2</td></tr>
+<tr><th scope="row">Routine path</th><td>20</td><td>0</td></tr>
+</tbody></table></div>
+<ol>
+<li>For <strong>Request review</strong>, multiply the cost in each state by that state's probability and add: <code>(36/55 × 0) + (19/55 × 2) = 38/55 ≈ 0.691</code>.</li>
+<li>For <strong>Routine path</strong>, calculate <code>(36/55 × 20) + (19/55 × 0) = 720/55 ≈ 13.091</code>.</li>
+<li>Choose the smaller value. Here, Request review has the lower expected loss.</li>
+</ol>
+<p>Load <strong>Decision support — classroom policy</strong> and run it. Then change only <code>miss_cost</code> from <code>20</code> to <code>1</code>. Calculate the new routine loss and decide which is smaller before rerunning.</p>
+<label class="question" for="decision-answer">Record both losses and the action after the cost change. Explain why the posterior is still 36/55.</label>
+<textarea class="answer" id="decision-answer" data-answer="decision-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="decision"> I can compare expected losses using the posterior.</label>
+</section>
+
+<section id="practice">
+<h2>5. Try a new observation</h2>
+<p>Restore the original costs of 20 and 2. Keep the symptom present and change the test to negative. Use the same graph, prior and tables.</p>
+<ol>
+<li>Copy the two negative-test probabilities from the table. Write out one product for each Condition state.</li>
+<li>Add your products and divide to find the posterior. Predict whether it should rise or fall from the both-positive case.</li>
+<li>Use the posterior to calculate both expected losses and choose the smaller one. Then run the policy file with <code>symptom_evidence = True</code> and <code>test_evidence = False</code>, or check in the <a href="#explorer">offline explorer</a>. Record where your result agrees or differs.</li>
+</ol>
+<p><strong>Supported route</strong> Fill the two products with your teacher, then add and divide independently. Use the explorer's two weight rows to find any mismatch.</p>
+<label class="question" for="independent-answer">Show both products, the evidence total, the posterior, two losses and the classroom action. Record the output and explain the change.</label>
+<textarea class="answer" id="independent-answer" data-answer="independent-answer"></textarea>
+<h3>What would developing a diagnosis support system involve?</h3>
+<p>Define the decision and population with domain experts. Choose variables and collect appropriate data. Specify a graph, estimate its tables and implement inference. Test probabilities and errors on independent cases. Define human review and monitor performance as the setting changes.</p>
+<label class="question" for="exit-answer">Name one check we performed on our classroom calculator and one independent validation step a real system would require.</label>
+<textarea class="answer" id="exit-answer" data-answer="exit-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="practice"> I calculated and checked a new case and explained what would need validation.</label>
+<details><summary>30-minute self-study</summary><p>Use only a positive test and change the prior from 0.05 to 0.01. Spend ten minutes calculating the weights, posterior and losses with the original costs, ten minutes checking your results with Python or the explorer, and ten minutes explaining why the prior changes the classroom action.</p><label class="question" for="homework-answer">Show your work and explain how the lower prior affects the result.</label><textarea class="answer" id="homework-answer" data-answer="homework-answer"></textarea></details>
+<div class="actions"><button type="button" class="primary" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div><p class="status" id="export-status" role="status"></p>
+</section>
+
+<section id="explorer">
+<h2>Check your hand calculations offline</h2>
+<!-- EVIDENCE_EXPLORER -->
+</section>
+<!-- PYTHON_WORKSPACE -->
+<footer><p><a href="../TL04/index.html">← Class 4</a> · <a href="../index.html#sessions">Course homepage</a> · <a href="../Class06/index.html">Continue to Class 6 →</a></p><p>Further reading in the original plan: <a href="../TL06/index.html">Bayesian inference</a> and <a href="../TL07/index.html">decision support</a>.</p></footer>
+</main></div>
+<script type="application/json" id="python-examples"><!-- EXAMPLE_JSON --></script>
+<script>/* LESSON_SCRIPT */</script>
+</body>
+</html>

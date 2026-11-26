@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Class 6 · Statistical anomaly detection</title>
+<style>/* COURSE_STYLE */</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" aria-label="Lesson navigation">
+<div class="brand">AI + ML / PYTHON</div>
+<p class="small"><a href="../index.html#sessions">Course homepage</a> · <a href="../Class05/index.html">Class 5</a></p>
+<h2>Statistical anomaly detection</h2>
+<p class="small">Class 6 · 2 hours</p>
+<nav class="nav" aria-label="Lesson sections">
+<a href="#reference">Choose a reference</a>
+<a href="#zscore">Calculate z-scores</a>
+<a href="#iqr">Calculate IQR fences</a>
+<a href="#evaluation">Count errors</a>
+<a href="#practice">Change the threshold</a>
+<a href="#explorers">Offline explorers</a>
+<a href="#workspace">Python workspace</a>
+</nav>
+<div class="sidebar-tools">
+<p class="small" id="progress-label">0 of 5 activities marked complete</p>
+<progress id="progress" max="5" value="0" aria-labelledby="progress-label"></progress>
+<button type="button" data-export>Export my answers</button>
+<button type="button" data-print>Print / save as PDF</button>
+<p class="save-status" id="save-status" role="status">Checking local saving…</p>
+</div>
+</aside>
+<main>
+<header id="start">
+<p class="small"><a href="../index.html#sessions">Course homepage</a> / Class 6</p>
+<h1>When is a delivery time unusual?</h1>
+<p class="lead">Use four fictional delivery times to build a reference. Score new deliveries by hand and in Python, then change a threshold and explain which mistakes change.</p>
+<details>
+<summary>Two-hour class plan</summary>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Minutes</th><th scope="col">Activity</th></tr></thead>
+<tbody>
+<tr><td>0–10</td><td>Identify the reference and the kind of anomaly you can detect.</td></tr>
+<tr><td>10–35</td><td>Calculate the mean, population standard deviation and signed z-scores.</td></tr>
+<tr><td>35–55</td><td>Calculate IQR fences and compare the flags for the same deliveries.</td></tr>
+<tr><td>55–60</td><td>Break</td></tr>
+<tr><td>60–75</td><td>Run both methods in Python on the class data.</td></tr>
+<tr><td>75–95</td><td>Use eight labelled cases to count errors and calculate precision and recall.</td></tr>
+<tr><td>95–113</td><td>Predict what happens at a lower threshold, then check it in Python.</td></tr>
+<tr><td>113–120</td><td>Explain the trade-off and export your work.</td></tr>
+</tbody>
+</table></div>
+</details>
+<div class="mobile-tools"><button type="button" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div>
+</header>
+
+<section id="reference">
+<h2>Choose the reference before scoring</h2>
+<p>Take four earlier deliveries on the same route under similar conditions. Their durations were <strong>18, 18, 22 and 22 minutes</strong>. Treat these as examples of usual operation. Keep them fixed while scoring the new deliveries.</p>
+<p>A 27-minute delivery might be a <strong>point anomaly</strong> if it stands out among comparable deliveries. It could be a <strong>contextual anomaly</strong> only on a short route. A long run of identical times could be a <strong>collective anomaly</strong> even when each time looks ordinary on its own. The rules here look for individual departures from the reference.</p>
+<p>A flag identifies a delivery to investigate. A separate review supplies the fictional anomaly labels used later.</p>
+<label class="question" for="reference-answer">What extra information would you need to judge whether 27 minutes is unusual for a delivery on another route?</label>
+<textarea class="answer" id="reference-answer" data-answer="reference-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="reference"> I can explain what belongs in the reference.</label>
+</section>
+
+<section id="zscore">
+<h2>Calculate a signed z-score</h2>
+<ol>
+<li>Add the reference times and divide by four. The mean is <code>(18 + 18 + 22 + 22) / 4 = 20</code> minutes.</li>
+<li>Subtract 20 from each time to get <code>−2, −2, 2, 2</code>. Square and average the departures. These four values are the reference we are describing, so use population variance <code>(4 + 4 + 4 + 4) / 4 = 4</code>. Its square root gives a standard deviation of <strong>2 minutes</strong>.</li>
+<li>For the new 27-minute delivery, divide its distance from the mean by the standard deviation. The signed score is <code>(27 − 20) / 2 = 3.5</code>.</li>
+</ol>
+<p class="formula">z = (new time − mean) / standard deviation<br>Flag when |z| &gt; 2</p>
+<p>The sign gives the direction. For 12 minutes, <code>z = −4</code> and <code>|z| = 4</code>, so the rule flags it. For 24 minutes, <code>z = 2</code>; it sits exactly at the threshold and the strict comparison leaves it unflagged. If the reference standard deviation is zero, division is undefined.</p>
+<label class="question" for="z-answer">Calculate the signed z-score for 25 minutes. Show the subtraction and division, then decide whether to flag it.</label>
+<textarea class="answer" id="z-answer" data-answer="z-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="zscore"> I can calculate a score and apply the two-sided rule.</label>
+</section>
+
+<section id="iqr">
+<h2>Compare with IQR fences</h2>
+<p>Keep the same sorted reference <code>[18, 18, 22, 22]</code>. With the <strong>median of halves</strong> convention, the median of <code>[18, 18]</code> gives the first quartile Q1 = 18. The median of <code>[22, 22]</code> gives Q3 = 22. If the number of values is odd, leave out the middle observation before splitting.</p>
+<ol>
+<li>Subtract Q1 from Q3. The interquartile range is <code>22 − 18 = 4</code> minutes.</li>
+<li>Multiply the IQR by 1.5 to get 6. Subtract 6 from Q1 and add 6 to Q3. The fences are <code>18 − 6 = 12</code> and <code>22 + 6 = 28</code>.</li>
+<li>Flag only times strictly below 12 or strictly above 28. The 27-minute delivery stays inside the fences, and the 12-minute delivery lies on a fence. The IQR rule leaves both unflagged.</li>
+</ol>
+<p>The two rules use different measures of spread and different boundaries. The IQR depends on the quartiles, while the standard deviation uses every squared departure. The classroom explorer asks for a reference review if its IQR is zero.</p>
+<h3>Check both rules in Python</h3>
+<pre data-executable="true"><code>reference = [18, 18, 22, 22]
+mean = sum(reference) / len(reference)
+variance = sum((value - mean) ** 2 for value in reference) / len(reference)
+sd = variance ** 0.5
+for value in [12, 24, 27]:
+    z = (value - mean) / sd
+    print(value, z, abs(z) &gt; 2, value &lt; 12 or value &gt; 28)</code></pre>
+<p>Read each output as delivery time, signed z-score, z-score flag and IQR flag. The checkpoint uses the IQR fences you already calculated. Load <strong>Z-score detector</strong> in the <a href="#workspace">workspace</a> to see how the full program fits the reference. Then load <strong>IQR fences</strong> and set <code>baseline = [18, 18, 22, 22]</code> and <code>observations = [12, 24, 27]</code> to check those same three cases with calculated fences.</p>
+<label class="question" for="iqr-answer">Explain the different decisions for 27 minutes. Show the z-score comparison and where 27 falls relative to the IQR fences.</label>
+<textarea class="answer" id="iqr-answer" data-answer="iqr-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="iqr"> I can calculate IQR fences and compare them with the z-score rule.</label>
+</section>
+
+<section id="evaluation">
+<h2>Count errors using reviewed cases</h2>
+<p>The same reference gives each new delivery a score. An independent review supplies labels, based on information beyond duration. Use those labels after scoring to count correct flags (<strong>TP</strong>), false alarms (<strong>FP</strong>), missed anomalies (<strong>FN</strong>) and correctly unflagged deliveries (<strong>TN</strong>).</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Case</th><th scope="col">Minutes</th><th scope="col">Review label</th><th scope="col">z</th></tr></thead>
+<tbody>
+<tr><th scope="row">A</th><td>18</td><td>Usual</td><td>−1</td></tr>
+<tr><th scope="row">B</th><td>22</td><td>Usual</td><td>1</td></tr>
+<tr><th scope="row">C</th><td>24</td><td>Usual</td><td>2</td></tr>
+<tr><th scope="row">D</th><td>27</td><td>Anomaly</td><td>3.5</td></tr>
+<tr><th scope="row">E</th><td>12</td><td>Anomaly</td><td>−4</td></tr>
+<tr><th scope="row">F</th><td>25</td><td>Usual</td><td>2.5</td></tr>
+<tr><th scope="row">G</th><td>23</td><td>Anomaly</td><td>1.5</td></tr>
+<tr><th scope="row">H</th><td>20</td><td>Usual</td><td>0</td></tr>
+</tbody>
+</table></div>
+<p>At threshold 2, the rule flags D, E and F. D and E are true positives, F is a false alarm and G is a miss. A, B, C and H are true negatives.</p>
+<ul>
+<li><strong>Precision</strong> asks how many flags were correct. Divide TP by all flags: <code>2 / (2 + 1) = 2/3</code>.</li>
+<li><strong>Recall</strong> asks how many reviewed anomalies were flagged. Divide TP by all reviewed anomalies: <code>2 / (2 + 1) = 2/3</code>.</li>
+</ul>
+<p>These fractions have equal values here and answer different questions. When a denominator is zero, report the metric as undefined.</p>
+<p>Load and run <strong>Evaluation report</strong>. Find the line that assigns <code>flag</code> from the score and threshold, then find where <code>actual</code> is used to count an outcome.</p>
+<label class="question" for="evaluation-answer">Give the four counts at threshold 2. Which delivery is a false alarm, and which was missed? Explain the denominator in each fraction.</label>
+<textarea class="answer" id="evaluation-answer" data-answer="evaluation-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="evaluation"> I can use the review labels to count errors and calculate both metrics.</label>
+</section>
+
+<section id="practice">
+<h2>Change one input and explain the result</h2>
+<ol>
+<li>Keep the reference and the eight labelled deliveries fixed. Lower the z-score threshold from 2 to 1. Predict which cases change their flags and check what happens to A and B exactly at the new boundary.</li>
+<li>Write the four new counts and calculate precision and recall by hand.</li>
+<li>Change only <code>threshold = 1</code> in <strong>Evaluation report</strong> and run it. You can also use the <a href="#explorers">offline evaluation bench</a>.</li>
+<li>Explain the trade-off and connect it to Class 5. If a team has little time for reviews, what might make the new threshold costly? If missed incidents cost more, what changed in the team's favour?</li>
+</ol>
+<p><strong>Supported route</strong> Mark the flags for C, G, A and B together with your teacher. Fill in the rest of the counts and both denominators yourself.</p>
+<label class="question" for="practice-answer">Show the changed cases, the four counts and both fractions. Record your check and explain one cost of the new threshold.</label>
+<textarea class="answer" id="practice-answer" data-answer="practice-answer"></textarea>
+<label class="question" for="exit-answer">At the end of class, explain why a useful threshold on these eight cases should be checked with a separate set of deliveries.</label>
+<textarea class="answer" id="exit-answer" data-answer="exit-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="practice"> I changed a threshold and explained what happened to false alarms and misses.</label>
+<details><summary>30-minute self-study</summary>
+<p>Spend ten minutes predicting the counts, precision and recall at thresholds 3 and 4. Spend ten minutes checking in Python or the offline bench. Spend ten minutes explaining what happens at the boundary for 12 minutes and why one fraction is undefined at threshold 4.</p>
+<label class="question" for="homework-answer">Record the two sets of counts, both metric calculations and the boundary explanation.</label>
+<textarea class="answer" id="homework-answer" data-answer="homework-answer"></textarea>
+</details>
+<div class="actions"><button type="button" class="primary" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div>
+<p class="status" id="export-status" role="status"></p>
+</section>
+
+<section id="explorers">
+<h2>Check your hand calculations offline</h2>
+<!-- ANOMALY_EXPLORERS -->
+</section>
+<!-- PYTHON_WORKSPACE -->
+<footer><p><a href="../Class05/index.html">← Class 5</a> · <a href="../index.html#sessions">Course homepage</a></p><p>Read more in the original <a href="../TL08/index.html">statistical anomaly detection lesson</a>.</p></footer>
+</main>
+</div>
+<script type="application/json" id="python-examples"><!-- EXAMPLE_JSON --></script>
+<script>/* LESSON_SCRIPT */</script>
+</body>
+</html>

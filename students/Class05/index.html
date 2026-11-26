@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Class 5 · Bayesian networks and decisions</title>
+<style>
+:root{--paper:#f5f3ed;--card:#fffefa;--ink:#203147;--muted:#596778;--line:#d9dedc;--blue:#214e76;--teal:#167467;--orange:#b14c2d;--code:#182b40;--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--blue)}button,input,textarea{font:inherit}button,a,input,textarea,summary{outline-offset:4px}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--orange)}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:10px 16px;background:white;color:var(--ink);font-weight:650}button:hover{border-color:var(--blue)}button:disabled{opacity:.55;cursor:not-allowed}.primary{background:var(--blue);color:white;border-color:var(--blue)}.layout{display:grid;grid-template-columns:254px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;padding:30px 23px;background:#eaece7;border-right:1px solid var(--line);overflow:auto}.brand{font-weight:850;letter-spacing:.12em;font-size:12px;color:var(--teal)}.sidebar h2{font-size:21px;line-height:1.3;margin:18px 0 5px}.small{font-size:13px;color:var(--muted)}.nav{display:grid;gap:7px;margin:26px 0}.nav a{text-decoration:none;color:var(--ink);padding:9px 10px;border-radius:8px;font-size:14px;line-height:1.4}.nav a:hover{background:#fffefa}.nav span{display:inline-block;width:26px;color:var(--teal);font-size:12px;font-weight:750}.sidebar progress{width:100%;height:8px;accent-color:var(--teal)}.sidebar button{width:100%;margin-top:9px;font-size:13px}main{max-width:1050px;width:100%;padding:48px 55px 70px;margin:auto}.eyebrow{color:var(--teal);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}h1{font-size:clamp(32px,4vw,53px);letter-spacing:-.045em;line-height:1.12;max-width:720px;margin:15px 0 20px}h2{font-size:27px;letter-spacing:-.025em;line-height:1.25;margin:6px 0 18px}h3{font-size:18px;line-height:1.4;margin:0 0 8px}p{margin:0 0 16px}.lead{font-size:19px;color:var(--muted);max-width:740px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}.chip{padding:5px 12px;border:1px solid var(--line);border-radius:30px;font-size:12px;background:var(--card)}section{margin:42px 0 0;padding-top:28px;border-top:1px solid var(--line)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:23px;margin:16px 0}.grid .card{margin:0}.callout{background:#e8f1ed;border-left:4px solid var(--teal);padding:17px 20px;border-radius:0 12px 12px 0;margin:20px 0}.callout p:last-child,.card p:last-child{margin-bottom:0}.question{display:block;margin:18px 0 7px;font-weight:650}.answer{width:100%;min-height:96px;border:1px solid #bcc7ca;border-radius:9px;background:white;color:var(--ink);padding:12px;resize:vertical}.answer.short{min-height:55px}.completion{display:flex;gap:10px;align-items:flex-start;margin-top:22px;font-size:14px;color:var(--muted)}.completion input{width:18px;height:18px;margin-top:4px;accent-color:var(--teal)}pre{margin:14px 0;background:var(--code);color:#e7f2f7;padding:20px;border-radius:12px;overflow:auto;font:14px/1.7 Consolas,"Liberation Mono",monospace;tab-size:4}code{font-family:Consolas,"Liberation Mono",monospace;font-size:.92em}p code,td code,li code,summary code{background:#edf0ed;padding:2px 5px;border-radius:4px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px}th{text-align:left;color:var(--teal);font-size:12px;text-transform:uppercase;letter-spacing:.04em}th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}ol,ul{padding-left:23px;margin:10px 0 18px}li{margin:7px 0}.steps{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}.steps span{background:white;border:1px solid var(--line);padding:8px 12px;border-radius:8px;font-size:13px}.step-no{color:var(--orange);font-weight:800;font-size:13px;margin-bottom:5px}details{background:var(--card);border:1px solid var(--line);padding:16px 20px;border-radius:12px;margin:12px 0}summary{cursor:pointer;font-weight:650}details[open] summary{margin-bottom:13px}.field{display:grid;gap:6px;margin:12px 0}.field input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #bcc7ca;background:white;color:var(--ink)}.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:15px 0}.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.metric{padding:18px 12px;background:#edf3ef;border-radius:12px}.metric strong{display:block;font-size:28px;line-height:1.25}.metric span{font-size:12px;color:var(--muted)}.error{color:#922f20;font-size:14px}.result-note{margin-top:16px;font-size:14px}.editor{width:100%;min-height:370px;resize:vertical;background:var(--code);color:#e7f2f7;border:1px solid #365069;border-radius:12px;padding:20px;font:14px/1.7 Consolas,"Liberation Mono",monospace;tab-size:4}.output{min-height:105px;max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}.notice{font-size:13px;color:var(--muted)}.status{font-size:13px;margin:8px 0;color:var(--muted)}footer{border-top:1px solid var(--line);padding-top:23px;margin-top:45px;color:var(--muted);font-size:12px}.mobile-tools{display:none}.save-status{font-size:12px;margin-top:12px;color:var(--muted)}.wide{grid-column:1/-1}
+:root{color-scheme:dark;--paper:#101a27;--card:#172435;--ink:#e7edf5;--muted:#abbbcc;--line:#344457;--blue:#93c7ff;--teal:#77d9c5;--orange:#f1a888;--code:#0a1420}
+button{background:var(--card)}.primary{color:#0c1b2b}.sidebar{background:#131f2e}.nav a:hover{background:#22374a}.callout{background:#17302f}.answer,.field input{background:#111d2c}p code,td code,li code,summary code{background:#25374b}.metric{background:#1a3439}.error{color:#ffb6a3}.editor{border-color:#45617d}.steps span{background:var(--card)}.lab-block{border-left:4px solid var(--orange)}.trace-current{border-left:4px solid var(--teal)}.timing{color:var(--orange);font-weight:750;font-size:13px}.trace-values td:first-child{font-family:Consolas,monospace}.trace-values td:nth-child(2){overflow-wrap:anywhere}
+@media(max-width:950px){.layout{grid-template-columns:210px minmax(0,1fr)}.sidebar{padding:24px 15px}main{padding:35px 28px}.grid{grid-template-columns:1fr}}
+@media(max-width:650px){.layout{display:block}.sidebar{position:relative;height:auto;padding:19px;border-right:0;border-bottom:1px solid var(--line)}.sidebar h2{margin-top:8px}.sidebar .nav{display:flex;overflow-x:auto;margin:15px 0 0;gap:4px}.nav a{white-space:nowrap;font-size:12px}.sidebar .sidebar-tools{display:none}main{padding:28px 19px 50px}.mobile-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}section{margin-top:30px}h2{font-size:24px}.card{padding:18px}.results{grid-template-columns:1fr}.metric strong{font-size:24px}pre,.editor{font-size:13px}}
+@media print{:root{color-scheme:light;--paper:white;--card:white;--ink:black;--muted:#444;--line:#ccc;--blue:#134d7a;--teal:#22594a;--code:#f1f1f1}body{background:white;color:black}.layout{display:block}.sidebar,.actions,.mobile-tools,.completion,button{display:none}main{padding:0;max-width:none}section{break-before:auto}.card,details{break-inside:avoid}.answer,.editor{border:1px solid #aaa;background:white;color:black}.callout,.metric,p code,td code,li code,summary code{background:#f1f1f1}.output,pre{white-space:pre-wrap;background:#f1f1f1;color:black}a{color:black;text-decoration:none}h1{font-size:32px}}
+
+.field select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#111d2c;color:var(--ink);font:inherit}.field input{color:var(--ink)}.table-wrap{overflow-x:auto}.formula{font:16px/1.8 Consolas,monospace;overflow-wrap:anywhere}.network{width:100%;max-width:650px;height:auto;display:block;margin:20px auto}.network text{fill:var(--ink);font-family:system-ui,sans-serif}.network .subtext{fill:var(--muted);font-size:14px}.network rect{fill:var(--card);stroke:var(--line);stroke-width:2}.network path{stroke:var(--teal);stroke-width:3;fill:none}input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:3px}@media print{.field select,.field input{background:white;color:black}}
+</style>
+</head>
+<body><div class="layout">
+<aside class="sidebar" aria-label="Lesson navigation">
+<div class="brand">AI + ML / PYTHON</div>
+<p class="small"><a href="../index.html#sessions">Course homepage</a> · <a href="../TL04/index.html">Class 4</a></p>
+<h2>Bayesian networks</h2>
+<p class="small">Class 5 · 2 hours</p>
+<nav class="nav">
+<a href="#model">Graph and probability table</a>
+<a href="#posterior">Calculate the posterior</a>
+<a href="#methods">Compare inference methods</a>
+<a href="#decision">Calculate expected losses</a>
+<a href="#practice">Independent calculation</a>
+<a href="#explorer">Offline explorer</a>
+<a href="#workspace">Python workspace</a>
+</nav>
+<div class="sidebar-tools"><p class="small" id="progress-label">0 of 5 activities marked complete</p><progress id="progress" max="5" value="0" aria-labelledby="progress-label"></progress><button type="button" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button><p class="save-status" id="save-status" role="status">Checking local saving…</p></div>
+</aside>
+<main>
+<header id="start">
+<p class="small"><a href="../index.html#sessions">Course homepage</a> / Class 5</p>
+<h1>How does new evidence change a decision?</h1>
+<p class="lead">Read a Bayesian network, update a probability by hand and in Python, then compare the expected costs of two classroom actions.</p>
+<p>We use a single fictional diagnosis example throughout. The condition, probabilities and costs are invented for this exercise.</p>
+<details><summary>Two-hour class plan</summary>
+<div class="table-wrap"><table><thead><tr><th scope="col">Minutes</th><th scope="col">Activity</th></tr></thead><tbody>
+<tr><td>0–10</td><td>Recall conditional probability. Identify the group after the vertical bar.</td></tr>
+<tr><td>10–30</td><td>Draw the graph and read the prior and conditional probability tables.</td></tr>
+<tr><td>30–55</td><td>Calculate two joint weights, the evidence total and the posterior. Check missing evidence.</td></tr>
+<tr><td>55–60</td><td>Break</td></tr>
+<tr><td>60–80</td><td>Run exact inference in Python and compare enumeration, elimination and sampling.</td></tr>
+<tr><td>80–95</td><td>Calculate expected losses and change one cost.</td></tr>
+<tr><td>95–110</td><td>Calculate a new case independently, then check it in Python.</td></tr>
+<tr><td>110–120</td><td>Discuss development and validation, explain one result and export your work.</td></tr>
+</tbody></table></div></details>
+<p>Read <code>P(Test positive | Condition)</code> as “the chance of a positive test among cases that have the condition.” Read <code>P(Condition | Test positive)</code> as “the chance of the condition among cases with a positive test.”</p>
+<div class="mobile-tools"><button type="button" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div>
+</header>
+
+<section id="model">
+<h2>1. Read the graph and the numbers</h2>
+<p>A <strong>Bayesian network</strong> represents uncertain variables as nodes. Arrows identify which parent variables each probability table depends on. The graph is directed and acyclic, so following arrows cannot return to the starting node.</p>
+<svg class="network" viewBox="0 0 650 245" role="img" aria-labelledby="graph-title graph-description"><title id="graph-title">Condition is the parent of Symptom and Test</title><desc id="graph-description">Condition, with prior probability 0.05, points to Symptom and Test. The two children are independent conditional on Condition under this fictional graph.</desc><rect x="205" y="15" width="240" height="75" rx="14"/><rect x="25" y="157" width="235" height="75" rx="14"/><rect x="390" y="157" width="235" height="75" rx="14"/><text x="325" y="47" text-anchor="middle" font-size="21">Condition</text><text x="325" y="72" text-anchor="middle" class="subtext">P(Condition = Yes) = 0.05</text><text x="142" y="188" text-anchor="middle" font-size="21">Symptom</text><text x="142" y="213" text-anchor="middle" class="subtext">P(Symptom | Condition)</text><text x="508" y="188" text-anchor="middle" font-size="21">Test</text><text x="508" y="213" text-anchor="middle" class="subtext">P(Test | Condition)</text><path d="M265 90 L142 151 M145 136 L142 151 L157 149"/><path d="M385 90 L508 151 M493 149 L508 151 L505 136"/></svg>
+<p>Condition (<strong>C</strong>) is the root. Its <strong>prior</strong> is the probability before observing this case: P(C=True) = 0.05, so P(C=False) = 1 − 0.05 = 0.95. The conditional probability tables give separate probabilities for Symptom (<strong>S</strong>) and Test (<strong>T</strong>) within each Condition state.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Condition state</th><th scope="col">S present</th><th scope="col">S absent</th><th scope="col">T positive</th><th scope="col">T negative</th></tr></thead><tbody>
+<tr><th scope="row">True</th><td>0.80</td><td>0.20</td><td>0.90</td><td>0.10</td></tr>
+<tr><th scope="row">False</th><td>0.20</td><td>0.80</td><td>0.10</td><td>0.90</td></tr>
+</tbody></table></div>
+<p>To find P(T negative | C=False), use the no-condition row and the Test column. A negative result is the complement of a positive result, so 1 − 0.10 = 0.90. For each row, the two Symptom probabilities sum to 1 and the two Test probabilities sum to 1 separately.</p>
+<p>We assume Symptom and Test are <strong>conditionally independent given Condition</strong>. Once you fix the Condition row, multiply the two observation probabilities. Without fixing the row, the shared parent can make the observations associated.</p>
+<p class="formula">P(C, S, T) = P(C) × P(S | C) × P(T | C)</p>
+<label class="question" for="table-answer">Find the probability of a negative test if the condition is present. Which row did you use, and what is the complement calculation?</label>
+<textarea class="answer" id="table-answer" data-answer="table-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="model"> I can read the graph and select the correct probability.</label>
+</section>
+
+<section id="posterior">
+<h2>2. Calculate the posterior by hand</h2>
+<p>Suppose the symptom is present and the test is positive. Use both rows because either Condition state could produce these observations.</p>
+<ol>
+<li><strong>Find the weight with the condition.</strong> Start with the prior 0.05. Multiply by the chance of a present symptom (0.80) and a positive test (0.90). The product is <code>0.05 × 0.80 × 0.90 = 0.036</code>.</li>
+<li><strong>Find the weight without the condition.</strong> Start with 0.95 and use the second row: <code>0.95 × 0.20 × 0.10 = 0.019</code>.</li>
+<li><strong>Add the weights.</strong> The evidence probability is <code>0.036 + 0.019 = 0.055</code>. This is the chance of seeing both observations across the two possible Condition states.</li>
+<li><strong>Divide.</strong> The posterior is the condition-and-evidence weight divided by all the evidence weight: <code>0.036 / 0.055 = 36/55 ≈ 0.6545, or 65.45%</code>.</li>
+</ol>
+<div class="card">
+<h3>What if the symptom was never recorded?</h3>
+<p>Use <code>None</code> for an unobserved value and <code>False</code> for an observed negative value. When the symptom is unobserved, add over both possible symptom states in each Condition row. Their probabilities sum to 1, so the symptom contributes a factor of 1. This is <strong>marginalisation</strong>.</p>
+<p>With only a positive test, the weights are <code>0.05 × 1 × 0.90 = 0.045</code> and <code>0.95 × 1 × 0.10 = 0.095</code>. The new posterior is <code>0.045 / (0.045 + 0.095) ≈ 0.3214, or 32.14%</code>.</p>
+<p>Imagine 1,000 cases under the model. The 50 with the condition contribute about 45 positives. The 950 without it contribute about 95 positives. That makes 45 out of 140 positive tests, which is the same 32.14%. Those group sizes show how the <strong>base rate</strong> affects the posterior.</p>
+</div>
+<p>If the evidence total is zero, the model assigns zero probability to those observations and the posterior is undefined.</p>
+<label class="question" for="posterior-answer">Show the two weights and denominator for both-positive evidence. Then explain why a test with 90% sensitivity gives a posterior of only about 32% when it is the only observation.</label>
+<textarea class="answer" id="posterior-answer" data-answer="posterior-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="posterior"> I can calculate and explain a posterior.</label>
+</section>
+
+<section id="methods">
+<h2>3. Check the calculation in Python</h2>
+<p>Find the same prior, table values, products and denominator in this runnable checkpoint.</p>
+<pre data-executable="true"><code>condition_weight = 0.05 * 0.80 * 0.90
+no_condition_weight = 0.95 * 0.20 * 0.10
+evidence_weight = condition_weight + no_condition_weight
+posterior = condition_weight / evidence_weight
+print(round(posterior * 100, 2))</code></pre>
+<ol>
+<li>Paste the checkpoint into the <a href="#workspace">Python workspace</a> or run it locally. Compare the printed percentage with your hand result.</li>
+<li>Load <strong>Medical reasoning — core</strong>. Trace one table lookup and one multiplication. Run it, then change only <code>symptom_evidence</code> from <code>True</code> to <code>None</code>. Match the result to the test-only calculation.</li>
+<li>Load <strong>Eight-world enumeration — guided check</strong>. Run its default case and point out the two complete assignments that match both observations. Compare its posterior with the core file's default result.</li>
+</ol>
+<div class="table-wrap"><table><thead><tr><th scope="col">Method</th><th scope="col">What it does in this model</th></tr></thead><tbody>
+<tr><th scope="row">Exact enumeration</th><td>Checks all 2 × 2 × 2 = 8 complete assignments. Adds weights of assignments compatible with the evidence, then divides.</td></tr>
+<tr><th scope="row">Exact variable elimination</th><td>Multiplies relevant factors and sums out unobserved variables before forming the final answer. For an unobserved Symptom, the sum of its two probabilities within a Condition row is 1. This avoids looping over both symptom values in every complete assignment.</td></tr>
+<tr><th scope="row">Approximate rejection sampling</th><td>Generates cases from the network, keeps cases that match the evidence and uses the fraction of kept cases with the condition. Both-positive evidence occurs with probability 0.055 here, so 1,000 draws give about 55 matches on average. The count and estimate vary across runs.</td></tr>
+</tbody></table></div>
+<label class="question" for="methods-answer">Record the two default exact results. Which method can give a different estimate on a second run, and why might rare evidence make that method slow?</label>
+<textarea class="answer" id="methods-answer" data-answer="methods-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="methods"> I matched a hand calculation to Python and can compare the three methods.</label>
+</section>
+
+<section id="decision">
+<h2>4. Compare the expected losses</h2>
+<p>Use the same both-positive case. Its posterior is <code>36/55</code>, so the probability of no condition is <code>19/55</code>. The following losses are invented units for this classroom simulation.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Classroom action</th><th scope="col">Condition present</th><th scope="col">Condition absent</th></tr></thead><tbody>
+<tr><th scope="row">Request review</th><td>0</td><td>2</td></tr>
+<tr><th scope="row">Routine path</th><td>20</td><td>0</td></tr>
+</tbody></table></div>
+<ol>
+<li>For <strong>Request review</strong>, multiply the cost in each state by that state's probability and add: <code>(36/55 × 0) + (19/55 × 2) = 38/55 ≈ 0.691</code>.</li>
+<li>For <strong>Routine path</strong>, calculate <code>(36/55 × 20) + (19/55 × 0) = 720/55 ≈ 13.091</code>.</li>
+<li>Choose the smaller value. Here, Request review has the lower expected loss.</li>
+</ol>
+<p>Load <strong>Decision support — classroom policy</strong> and run it. Then change only <code>miss_cost</code> from <code>20</code> to <code>1</code>. Calculate the new routine loss and decide which is smaller before rerunning.</p>
+<label class="question" for="decision-answer">Record both losses and the action after the cost change. Explain why the posterior is still 36/55.</label>
+<textarea class="answer" id="decision-answer" data-answer="decision-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="decision"> I can compare expected losses using the posterior.</label>
+</section>
+
+<section id="practice">
+<h2>5. Try a new observation</h2>
+<p>Restore the original costs of 20 and 2. Keep the symptom present and change the test to negative. Use the same graph, prior and tables.</p>
+<ol>
+<li>Copy the two negative-test probabilities from the table. Write out one product for each Condition state.</li>
+<li>Add your products and divide to find the posterior. Predict whether it should rise or fall from the both-positive case.</li>
+<li>Use the posterior to calculate both expected losses and choose the smaller one. Then run the policy file with <code>symptom_evidence = True</code> and <code>test_evidence = False</code>, or check in the <a href="#explorer">offline explorer</a>. Record where your result agrees or differs.</li>
+</ol>
+<p><strong>Supported route</strong> Fill the two products with your teacher, then add and divide independently. Use the explorer's two weight rows to find any mismatch.</p>
+<label class="question" for="independent-answer">Show both products, the evidence total, the posterior, two losses and the classroom action. Record the output and explain the change.</label>
+<textarea class="answer" id="independent-answer" data-answer="independent-answer"></textarea>
+<h3>What would developing a diagnosis support system involve?</h3>
+<p>Define the decision and population with domain experts. Choose variables and collect appropriate data. Specify a graph, estimate its tables and implement inference. Test probabilities and errors on independent cases. Define human review and monitor performance as the setting changes.</p>
+<label class="question" for="exit-answer">Name one check we performed on our classroom calculator and one independent validation step a real system would require.</label>
+<textarea class="answer" id="exit-answer" data-answer="exit-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="practice"> I calculated and checked a new case and explained what would need validation.</label>
+<details><summary>30-minute self-study</summary><p>Use only a positive test and change the prior from 0.05 to 0.01. Spend ten minutes calculating the weights, posterior and losses with the original costs, ten minutes checking your results with Python or the explorer, and ten minutes explaining why the prior changes the classroom action.</p><label class="question" for="homework-answer">Show your work and explain how the lower prior affects the result.</label><textarea class="answer" id="homework-answer" data-answer="homework-answer"></textarea></details>
+<div class="actions"><button type="button" class="primary" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div><p class="status" id="export-status" role="status"></p>
+</section>
+
+<section id="explorer">
+<h2>Check your hand calculations offline</h2>
+<div class="card"><h3>Offline evidence and decision explorer</h3><p>Query: P(Condition=True | selected Symptom/Test evidence). Use decimal probabilities 0–1 and finite positive classroom costs. Complements are automatic. This JavaScript calculator does not execute or change the Python editor. Match settings explicitly before comparing.</p><div class="grid"><div>
+<div class="field"><label for="p-condition">Prior P(Condition=True)</label><input id="p-condition" type="number" min="0" max="1" step="any" value="0.05" data-persist></div>
+<div class="field"><label for="symptom-evidence">Observed Symptom</label><select id="symptom-evidence" data-persist><option value="true" selected>Present — True</option><option value="false">Absent — False</option><option value="unknown">Unobserved — None</option></select></div>
+<div class="field"><label for="test-evidence">Observed Test</label><select id="test-evidence" data-persist><option value="true" selected>Positive — True</option><option value="false">Negative — False</option><option value="unknown">Unobserved — None</option></select></div>
+<div class="field"><label for="miss-cost">Miss cost — classroom units</label><input id="miss-cost" type="number" min="0" step="any" value="20" data-persist></div>
+<div class="field"><label for="review-cost">Unnecessary review cost — classroom units</label><input id="review-cost" type="number" min="0" step="any" value="2" data-persist></div>
+</div><div>
+<div class="field"><label for="symptom-c">P(Symptom=True | Condition=True)</label><input id="symptom-c" type="number" min="0" max="1" step="any" value="0.8" data-persist></div>
+<div class="field"><label for="symptom-not-c">P(Symptom=True | Condition=False)</label><input id="symptom-not-c" type="number" min="0" max="1" step="any" value="0.2" data-persist></div>
+<div class="field"><label for="test-c">P(Test positive | Condition=True) — sensitivity</label><input id="test-c" type="number" min="0" max="1" step="any" value="0.9" data-persist></div>
+<div class="field"><label for="test-not-c">P(Test positive | Condition=False) — false-positive rate</label><input id="test-not-c" type="number" min="0" max="1" step="any" value="0.1" data-persist></div>
+<p class="small">Specificity is 1 minus the false-positive rate. Children are independent given Condition. No parameters are learned here.</p></div></div><div class="actions"><button type="button" class="primary" id="calculate">Calculate posterior and classroom losses</button></div><p class="error" id="explorer-error" role="alert"></p><p class="status" id="calculation-status" role="status">Predict both weights before calculating.</p><div id="calculation-result" hidden><div class="results"><div class="metric"><strong id="prior-result"></strong><span>prior P(Condition=True)</span></div><div class="metric"><strong id="posterior-result"></strong><span>posterior given evidence</span></div><div class="metric"><strong id="evidence-result"></strong><span>probability of evidence</span></div></div><div class="table-wrap"><table><thead><tr><th>Condition state</th><th>Prior</th><th>Symptom likelihood</th><th>Test likelihood</th><th>Joint evidence weight</th></tr></thead><tbody id="weight-rows"></tbody></table></div><p class="result-note" id="mass-note"></p><div class="results"><div class="metric"><strong id="review-loss"></strong><span>review expected loss</span></div><div class="metric"><strong id="routine-loss"></strong><span>routine expected loss</span></div><div class="metric"><strong id="threshold-result"></strong><span>equal-loss threshold</span></div></div><p class="result-note" id="policy-result"></p><p class="result-note" id="inference-note"></p><p class="notice">Values are rounded to six decimals for display; tiny positive values use scientific notation. Calculations and policy comparisons use full precision. Undefined evidence gives no posterior or loss-based choice. A classroom policy label is not a medical recommendation.</p></div></div>
+</section>
+<section id="workspace"><h2>Your Python workspace.</h2><p><a href="../TL07/medical_reasoning.py" download>Download core reasoning</a> · <a href="../TL07/decision_support.py" download>Download classroom policy</a> · <a href="../TL07/diagnosis_enumeration.py" download>Download guided enumeration</a></p><p><strong>Online:</strong> choose and Load example into editor, then Load Python, wait for Ready, and Run code. You can replace the editor with a short runnable checkpoint. Loading an example and loading Python are separate actions.</p><p><strong>Offline:</strong> open a downloaded file in IDLE with Python 3 and choose Run → Run Module (F5), or use a configured terminal in that folder, such as <code>python medical_reasoning.py</code>. No third-party packages are required.</p><div class="field"><label for="example-choice">Choose a complete example</label><select id="example-choice" data-persist><option value="medical_reasoning.py">Medical reasoning — core</option><option value="decision_support.py">Decision support — classroom policy</option><option value="diagnosis_enumeration.py">Eight-world enumeration — guided check</option></select></div><p class="notice">Loading replaces editor text. Download changes first. Undo restores the text before the latest example load only while this page stays open.</p><div class="actions"><button type="button" id="load-example">Load example into editor</button><button type="button" id="undo-example" disabled>Undo last example load</button></div><p class="status" id="example-status" role="status">Editor starts with core reasoning, or your previously saved code.</p><label class="question" for="code-editor">Your editable Python code</label><textarea id="code-editor" class="editor" spellcheck="false" autocapitalize="off" autocomplete="off">&quot;&quot;&quot;TL7: exact Bayesian reasoning in a fictional Condition -&gt; Symptom/Test model.
+
+Symptom and Test are independent GIVEN Condition in this teaching model.
+All probabilities below are supplied assumptions, not learned clinical estimates.
+Evidence: True = present/positive, False = absent/negative, None = unobserved.
+Use valid decimal probabilities 0..1 and these three evidence states.
+Python 3; no extra packages. Educational example, not a clinical diagnosis tool.
+&quot;&quot;&quot;
+
+p_condition = 0.05
+symptom_true = {True: 0.8, False: 0.2}
+test_positive = {True: 0.9, False: 0.1}
+symptom_evidence = True
+test_evidence = True
+
+
+def likelihood(observation, probability_true):
+    if observation is None:
+        return 1
+    if observation:
+        return probability_true
+    return 1 - probability_true
+
+
+likelihood_condition = (likelihood(symptom_evidence, symptom_true[True])
+                        * likelihood(test_evidence, test_positive[True]))
+likelihood_no_condition = (likelihood(symptom_evidence, symptom_true[False])
+                           * likelihood(test_evidence, test_positive[False]))
+condition_weight = p_condition * likelihood_condition
+no_condition_weight = (1 - p_condition) * likelihood_no_condition
+evidence_mass = condition_weight + no_condition_weight
+posterior = None
+
+print(&quot;Prior P(Condition=True):&quot;, p_condition)
+print(&quot;Evidence: Symptom =&quot;, symptom_evidence, &quot;Test =&quot;, test_evidence)
+print(&quot;Evidence likelihood if Condition=True:&quot;, round(likelihood_condition, 6))
+print(&quot;Evidence likelihood if Condition=False:&quot;, round(likelihood_no_condition, 6))
+print(&quot;Condition-and-evidence weight:&quot;, condition_weight)
+print(&quot;No-condition-and-evidence weight:&quot;, no_condition_weight)
+print(&quot;Evidence probability:&quot;, evidence_mass)
+if evidence_mass == 0:
+    print(&quot;Undefined posterior: evidence has zero probability under this model.&quot;)
+else:
+    posterior = condition_weight / evidence_mass
+    print(&quot;Posterior P(Condition=True | evidence):&quot;, round(posterior, 6))
+print(&quot;These assumptions and observations require validation; inference is not training.&quot;)
+</textarea><div class="actions"><button type="button" id="load-python">Load Python (internet required)</button><button type="button" class="primary" id="run-python" disabled>Run code</button><button type="button" id="stop-python" disabled>Stop / reset Python</button><button type="button" id="download-code">Download my code</button></div><p class="status" id="python-status" role="status">Python is not loaded. Editing and downloading work offline.</p><pre class="output" id="python-output" aria-label="Python output" aria-live="polite">Your Python output will appear here.</pre><p class="notice">Each Run uses fresh Python variables. Stop / reset discards the runtime; load it again before running. Browser saving may be restricted, so export answers and download code before closing.</p></section>
+<footer><p><a href="../TL04/index.html">← Class 4</a> · <a href="../index.html#sessions">Course homepage</a> · <a href="../Class06/index.html">Continue to Class 6 →</a></p><p>Further reading in the original plan: <a href="../TL06/index.html">Bayesian inference</a> and <a href="../TL07/index.html">decision support</a>.</p></footer>
+</main></div>
+<script type="application/json" id="python-examples">{"medical_reasoning.py": "\"\"\"TL7: exact Bayesian reasoning in a fictional Condition -> Symptom/Test model.\n\nSymptom and Test are independent GIVEN Condition in this teaching model.\nAll probabilities below are supplied assumptions, not learned clinical estimates.\nEvidence: True = present/positive, False = absent/negative, None = unobserved.\nUse valid decimal probabilities 0..1 and these three evidence states.\nPython 3; no extra packages. Educational example, not a clinical diagnosis tool.\n\"\"\"\n\np_condition = 0.05\nsymptom_true = {True: 0.8, False: 0.2}\ntest_positive = {True: 0.9, False: 0.1}\nsymptom_evidence = True\ntest_evidence = True\n\n\ndef likelihood(observation, probability_true):\n    if observation is None:\n        return 1\n    if observation:\n        return probability_true\n    return 1 - probability_true\n\n\nlikelihood_condition = (likelihood(symptom_evidence, symptom_true[True])\n                        * likelihood(test_evidence, test_positive[True]))\nlikelihood_no_condition = (likelihood(symptom_evidence, symptom_true[False])\n                           * likelihood(test_evidence, test_positive[False]))\ncondition_weight = p_condition * likelihood_condition\nno_condition_weight = (1 - p_condition) * likelihood_no_condition\nevidence_mass = condition_weight + no_condition_weight\nposterior = None\n\nprint(\"Prior P(Condition=True):\", p_condition)\nprint(\"Evidence: Symptom =\", symptom_evidence, \"Test =\", test_evidence)\nprint(\"Evidence likelihood if Condition=True:\", round(likelihood_condition, 6))\nprint(\"Evidence likelihood if Condition=False:\", round(likelihood_no_condition, 6))\nprint(\"Condition-and-evidence weight:\", condition_weight)\nprint(\"No-condition-and-evidence weight:\", no_condition_weight)\nprint(\"Evidence probability:\", evidence_mass)\nif evidence_mass == 0:\n    print(\"Undefined posterior: evidence has zero probability under this model.\")\nelse:\n    posterior = condition_weight / evidence_mass\n    print(\"Posterior P(Condition=True | evidence):\", round(posterior, 6))\nprint(\"These assumptions and observations require validation; inference is not training.\")\n", "decision_support.py": "\"\"\"TL7: compare expected losses for two fictional classroom actions.\n\nSame supplied model as medical_reasoning.py; no patient data or treatments.\n'Request review' and 'Routine path' are simulation labels, not clinical advice.\nCorrect choices have zero loss in this deliberately simplified matrix.\nCosts are finite positive, unitless teaching assumptions in a common scale.\nPython 3; no extra packages. States/probabilities must be valid as in the core file.\n\"\"\"\n\np_condition = 0.05\nsymptom_true = {True: 0.8, False: 0.2}\ntest_positive = {True: 0.9, False: 0.1}\nsymptom_evidence = True\ntest_evidence = True\nmiss_cost = 20\nunnecessary_review_cost = 2\n\n\ndef likelihood(observation, probability_true):\n    if observation is None:\n        return 1\n    if observation:\n        return probability_true\n    return 1 - probability_true\n\n\ncondition_weight = (p_condition * likelihood(symptom_evidence, symptom_true[True])\n                    * likelihood(test_evidence, test_positive[True]))\nno_condition_weight = ((1 - p_condition) * likelihood(symptom_evidence, symptom_true[False])\n                       * likelihood(test_evidence, test_positive[False]))\nevidence_mass = condition_weight + no_condition_weight\nposterior = None\npolicy = \"No modeled choice: evidence impossible\"\nif evidence_mass == 0:\n    print(\"Undefined posterior: no loss-based choice can be calculated.\")\nelse:\n    posterior = condition_weight / evidence_mass\n    review_loss = (1 - posterior) * unnecessary_review_cost\n    routine_loss = posterior * miss_cost\n    # Scaling both costs preserves the ratio and avoids overflowing their sum.\n    cost_scale = max(miss_cost, unnecessary_review_cost)\n    threshold = ((unnecessary_review_cost / cost_scale)\n                 / (miss_cost / cost_scale + unnecessary_review_cost / cost_scale))\n    if review_loss \u003c routine_loss:\n        policy = \"Request review\"\n    elif routine_loss \u003c review_loss:\n        policy = \"Routine path\"\n    else:\n        policy = \"Equal modeled loss: human review\"\n    print(\"Posterior:\", round(posterior, 6))\n    print(\"Review expected loss:\", round(review_loss, 6))\n    print(\"Routine expected loss:\", round(routine_loss, 6))\n    print(\"Equal-loss threshold:\", round(threshold, 6))\nprint(\"Classroom policy:\", policy)\nprint(\"Changing costs changes policy, not the posterior. No clinical decision is made here.\")\n", "diagnosis_enumeration.py": "\"\"\"TL7 guided check: enumerate eight worlds in the same fictional model.\n\nCondition -> Symptom and Condition -> Test, conditionally independent children.\nCompare with medical_reasoning.py using identical valid model/evidence settings.\nPython 3; no extra packages. Supplied assumptions, not a clinical system.\n\"\"\"\n\np_condition = 0.05\nsymptom_true = {True: 0.8, False: 0.2}\ntest_positive = {True: 0.9, False: 0.1}\nsymptom_evidence = True\ntest_evidence = True\n\n\ndef state_probability(state, probability_true):\n    if state:\n        return probability_true\n    return 1 - probability_true\n\n\nworlds = []\ntotal_mass = 0\nevidence_mass = 0\ncondition_weight = 0\nfor condition in [True, False]:\n    for symptom in [True, False]:\n        for test in [True, False]:\n            probability = (state_probability(condition, p_condition)\n                           * state_probability(symptom, symptom_true[condition])\n                           * state_probability(test, test_positive[condition]))\n            total_mass = total_mass + probability\n            matches = True\n            if symptom_evidence is not None and symptom != symptom_evidence:\n                matches = False\n            if test_evidence is not None and test != test_evidence:\n                matches = False\n            worlds.append({\"condition\": condition, \"symptom\": symptom, \"test\": test,\n                           \"probability\": probability, \"matches\": matches})\n            if matches:\n                evidence_mass = evidence_mass + probability\n                if condition:\n                    condition_weight = condition_weight + probability\n\nprint(\"Matching worlds:\")\nfor world in worlds:\n    if world[\"matches\"]:\n        print(world)\nprint(\"All-world probability:\", total_mass)\nprint(\"Evidence probability:\", evidence_mass)\nprint(\"Condition-and-evidence weight:\", condition_weight)\nposterior = None\nif evidence_mass == 0:\n    print(\"Undefined posterior: evidence has zero probability under this model.\")\nelse:\n    posterior = condition_weight / evidence_mass\n    print(\"Posterior:\", round(posterior, 6))\n"}</script>
+<script>"use strict";
+const byId=id=>document.getElementById(id);
+const storageKey="aptech-ai-ml-class05-v1";
+const answerFields=Array.from(document.querySelectorAll("[data-answer]"));
+const completions=Array.from(document.querySelectorAll("[data-complete]"));
+const persisted=Array.from(document.querySelectorAll("[data-persist]"));
+const examples=JSON.parse(byId("python-examples").textContent);
+let canSave=true,undoCode=null;
+function updateProgress(){const count=completions.filter(field=>field.checked).length;byId("progress").max=completions.length;byId("progress").value=count;byId("progress-label").textContent=count+" of "+completions.length+" activities marked complete";}
+function state(){return {answers:Object.fromEntries(answerFields.map(field=>[field.dataset.answer,field.value])),completed:Object.fromEntries(completions.map(field=>[field.dataset.complete,field.checked])),inputs:Object.fromEntries(persisted.map(field=>[field.id,field.value])),code:byId("code-editor").value};}
+function save(){updateProgress();if(!canSave)return;try{localStorage.setItem(storageKey,JSON.stringify(state()));byId("save-status").textContent="Saved in this browser. Export to keep a portable copy.";}catch(error){canSave=false;byId("save-status").textContent="Browser saving unavailable. Export before closing.";}}
+try{const probe=storageKey+"-probe";localStorage.setItem(probe,"1");localStorage.removeItem(probe);const previous=JSON.parse(localStorage.getItem(storageKey)||"null");if(previous){answerFields.forEach(field=>{if(typeof previous.answers?.[field.dataset.answer]==="string")field.value=previous.answers[field.dataset.answer];});completions.forEach(field=>{field.checked=previous.completed?.[field.dataset.complete]===true;});persisted.forEach(field=>{if(typeof previous.inputs?.[field.id]==="string")field.value=previous.inputs[field.id];});if(typeof previous.code==="string")byId("code-editor").value=previous.code;}byId("save-status").textContent="Answers save in this browser. Export before changing devices.";}catch(error){canSave=false;byId("save-status").textContent="Browser saving unavailable. Export before closing.";}
+[...answerFields,byId("code-editor")].forEach(field=>field.addEventListener("input",save));completions.forEach(field=>field.addEventListener("change",save));updateProgress();
+function download(filename,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const link=document.createElement("a");link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+document.querySelectorAll("[data-export]").forEach(button=>button.addEventListener("click",()=>{const lines=["CLASS 5 — MY ANSWERS","Exported: "+new Date().toLocaleString(),""];answerFields.forEach(field=>{const label=document.querySelector('label[for="'+field.id+'"]');lines.push(label?label.textContent.trim():field.dataset.answer,field.value.trim()||"[Not answered]","");});lines.push("PYTHON EDITOR",byId("code-editor").value,"","MODEL, EVIDENCE, AND CLASSROOM COST INPUTS");persisted.forEach(field=>{const label=document.querySelector('label[for="'+field.id+'"]');lines.push((label?label.textContent.trim():field.id)+": "+(field.value||"[Blank]"));});lines.push("","Evidence: true = present/positive, false = absent/negative, unknown = unobserved (None).","All model probabilities and costs are fictional teaching assumptions.","Record observed outputs and support needed in your answers. No work is submitted automatically.");download("class-05-my-answers.txt",lines.join("\n"),"text/plain;charset=utf-8");byId("export-status").textContent="Your answer download was requested. Keep it with your final Python file.";}));
+document.querySelectorAll("[data-print]").forEach(button=>button.addEventListener("click",()=>window.print()));
+byId("download-code").addEventListener("click",()=>download("my_class_05.py",byId("code-editor").value+"\n","text/x-python;charset=utf-8"));
+byId("load-example").addEventListener("click",()=>{const name=byId("example-choice").value;if(!Object.prototype.hasOwnProperty.call(examples,name)){byId("example-status").textContent="Choose one of the three supplied examples.";return;}undoCode=byId("code-editor").value;byId("code-editor").value=examples[name];byId("undo-example").disabled=false;byId("example-status").textContent="Loaded "+name+". "+(name==="decision_support.py"?"This compares classroom losses using supplied costs. ":name==="diagnosis_enumeration.py"?"This enumerates eight worlds; match model and evidence with the core file. ":"This computes exact inference; no parameters are learned. ")+"Predict before running; Undo retains your previous text.";save();});
+byId("undo-example").addEventListener("click",()=>{if(undoCode===null)return;byId("code-editor").value=undoCode;undoCode=null;byId("undo-example").disabled=true;byId("example-status").textContent="Restored editor text from before the latest example load. Download to keep a copy.";save();});
+
+function readProbability(id){const raw=byId(id).value.trim(),value=Number(raw);if(raw===""||!Number.isFinite(value)||value<0||value>1)throw Error("Enter decimal probabilities from 0 to 1 in every probability box. Use 0.05 for 5%; do not leave a probability blank.");return value;}
+function readCost(id){const raw=byId(id).value.trim(),value=Number(raw);if(raw===""||!Number.isFinite(value)||value<=0)throw Error("Both classroom costs must be finite positive numbers in the same unit. Do not leave a cost blank.");return value;}
+function readEvidence(id){const value=byId(id).value;if(value==="unknown")return null;if(value==="true")return true;if(value==="false")return false;throw Error("Choose Present/Positive, Absent/Negative, or Unobserved for each evidence variable.");}
+function likelihood(observation,probabilityTrue){if(observation===null)return 1;return observation?probabilityTrue:1-probabilityTrue;}
+function calculateModel(model,symptom,test){
+    const rows=[];let conditionWeight=0,evidenceMass=0;
+    for(const condition of [true,false]){
+        const prior=condition?model.prior:1-model.prior;
+        const symptomLikelihood=likelihood(symptom,model.symptom[condition]);
+        const testLikelihood=likelihood(test,model.test[condition]);
+        const weight=prior*symptomLikelihood*testLikelihood;
+        evidenceMass+=weight;if(condition)conditionWeight=weight;
+        rows.push({condition,prior,symptomLikelihood,testLikelihood,weight});
+    }
+    return {rows,conditionWeight,evidenceMass,posterior:evidenceMass===0?null:conditionWeight/evidenceMass};
+}
+function calculatePolicy(posterior,missCost,reviewCost){
+    if(posterior===null)return {reviewLoss:null,routineLoss:null,threshold:null,policy:"No modeled choice: evidence impossible"};
+    const reviewLoss=(1-posterior)*reviewCost,routineLoss=posterior*missCost;
+    const scale=Math.max(missCost,reviewCost),threshold=(reviewCost/scale)/(missCost/scale+reviewCost/scale);
+    const policy=reviewLoss<routineLoss?"Request review":routineLoss<reviewLoss?"Routine path":"Equal modeled loss: human review";
+    return {reviewLoss,routineLoss,threshold,policy};
+}
+function formatNumber(value){if(value===null)return "Undefined";if(value>0&&value<0.000001)return value.toExponential(3);if(value>=1e12)return value.toExponential(3);return String(Number(value.toFixed(6)));}
+function clearCalculation(){byId("calculation-result").hidden=true;byId("weight-rows").textContent="";byId("explorer-error").textContent="";byId("calculation-status").textContent="Inputs changed. Predict both weights and losses, then calculate.";}
+persisted.forEach(field=>{const handler=()=>{if(field.id!=="example-choice")clearCalculation();save();};field.addEventListener("input",handler);field.addEventListener("change",handler);});
+function addRow(values){const row=document.createElement("tr");values.forEach(value=>{const cell=document.createElement("td");cell.textContent=String(value);row.appendChild(cell);});byId("weight-rows").appendChild(row);}
+byId("calculate").addEventListener("click",()=>{clearCalculation();try{
+    const model={prior:readProbability("p-condition"),symptom:{true:readProbability("symptom-c"),false:readProbability("symptom-not-c")},test:{true:readProbability("test-c"),false:readProbability("test-not-c")}};
+    const result=calculateModel(model,readEvidence("symptom-evidence"),readEvidence("test-evidence"));
+    const policy=calculatePolicy(result.posterior,readCost("miss-cost"),readCost("review-cost"));
+    byId("prior-result").textContent=formatNumber(model.prior);byId("posterior-result").textContent=formatNumber(result.posterior);byId("evidence-result").textContent=formatNumber(result.evidenceMass);
+    result.rows.forEach(row=>addRow([row.condition?"True":"False",formatNumber(row.prior),formatNumber(row.symptomLikelihood),formatNumber(row.testLikelihood),formatNumber(row.weight)]));
+    byId("mass-note").textContent="Condition-and-evidence weight: "+formatNumber(result.conditionWeight)+". Total evidence weight: "+formatNumber(result.evidenceMass)+". Posterior divides these two quantities.";
+    byId("review-loss").textContent=formatNumber(policy.reviewLoss);byId("routine-loss").textContent=formatNumber(policy.routineLoss);byId("threshold-result").textContent=formatNumber(policy.threshold);
+    byId("policy-result").textContent="Classroom policy: "+policy.policy+". Supplied costs express the consequences assumed in this simulation.";
+    byId("inference-note").textContent=result.posterior===null?"The selected evidence has zero probability under this model. Its posterior and loss-based choice are undefined; check the model and observation.":"Exact inference follows the supplied conditionally independent graph and tables. Changing only costs affects losses and policy, not the posterior. This is not a clinical recommendation.";
+    byId("calculation-result").hidden=false;byId("calculation-status").textContent="Calculated two hypothesis weights. "+(result.posterior===null?"Conditioning is undefined.":"Compare them with your hand calculation and matching Python settings.");save();
+}catch(error){byId("explorer-error").textContent=error.message;byId("calculation-status").textContent="No result calculated. Correct the inputs and retry.";}});
+
+let pythonWorker=null,workerUrl=null,pythonReady=false,pythonRunning=false,loadTimer=null,runTimer=null;
+const pythonSource=String.raw`let pyodide;
+const base="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+self.onmessage=async event=>{
+  const msg=event.data;
+  if(msg.type==="load"){
+    try{importScripts(base+"pyodide.js");pyodide=await loadPyodide({indexURL:base,stdout:text=>self.postMessage({type:"output",text}),stderr:text=>self.postMessage({type:"output",text})});self.postMessage({type:"ready"});}
+    catch(error){self.postMessage({type:"load-error",text:String(error)});}
+  }else if(msg.type==="run"&&pyodide){
+    let globals;
+    try{globals=pyodide.toPy({});globals.set("__name__","__main__");const result=await pyodide.runPythonAsync(msg.code,{globals});if(result&&typeof result.destroy==="function")result.destroy();self.postMessage({type:"done"});}
+    catch(error){self.postMessage({type:"execution-error",text:String(error)});}
+    finally{if(globals)globals.destroy();}
+  }
+};`;
+function pythonButtons(){byId("load-python").disabled=!!pythonWorker;byId("run-python").disabled=!pythonReady||pythonRunning;byId("stop-python").disabled=!pythonWorker;}
+function stopPython(message){clearTimeout(loadTimer);clearTimeout(runTimer);if(pythonWorker)pythonWorker.terminate();if(workerUrl)URL.revokeObjectURL(workerUrl);pythonWorker=null;workerUrl=null;pythonReady=false;pythonRunning=false;pythonButtons();byId("python-status").textContent=message;}
+function finishRun(message){clearTimeout(runTimer);pythonRunning=false;pythonButtons();byId("python-status").textContent=message;}
+byId("load-python").addEventListener("click",()=>{byId("python-status").textContent="Loading Python from jsDelivr. Keep your internet connection available…";byId("python-output").textContent="";try{workerUrl=URL.createObjectURL(new Blob([pythonSource],{type:"application/javascript"}));pythonWorker=new Worker(workerUrl);pythonButtons();pythonWorker.onmessage=event=>{const msg=event.data;if(msg.type==="ready"){clearTimeout(loadTimer);pythonReady=true;pythonButtons();byId("python-status").textContent="Python is ready. Predict the output, then press Run code.";}else if(msg.type==="output"){if(byId("python-output").textContent.length>50000){stopPython("Stopped: output limit reached. Reduce repeated output, then reload Python.");return;}byId("python-output").textContent+=msg.text+"\n";}else if(msg.type==="done"){if(!byId("python-output").textContent)byId("python-output").textContent="The program finished without displayed output. Use print(...) to display a value.";finishRun("Finished. Explain what the output means before changing the code.");}else if(msg.type==="execution-error"){byId("python-output").textContent+=msg.text+"\n";finishRun("Python reported an error. Read the last line, find the cause, and try again.");}else if(msg.type==="load-error"){byId("python-output").textContent=msg.text;stopPython("Python could not load. Check your connection or download the code to run locally.");}};pythonWorker.onerror=event=>{byId("python-output").textContent=event.message||"The browser could not start the Python runtime.";stopPython("Python could not start here. Try another modern browser or run the downloaded code locally.");};loadTimer=setTimeout(()=>stopPython("Loading timed out. Retry with internet, or download the code to run locally."),60000);pythonWorker.postMessage({type:"load"});}catch(error){byId("python-output").textContent=String(error);stopPython("This browser could not start Python. Download the code to run locally.");}});
+byId("run-python").addEventListener("click",()=>{if(!pythonReady||pythonRunning||!pythonWorker)return;pythonRunning=true;pythonButtons();byId("python-output").textContent="";byId("python-status").textContent="Running your Python code…";save();runTimer=setTimeout(()=>stopPython("Stopped after 15 seconds. Check for an endless loop, then load Python again."),15000);pythonWorker.postMessage({type:"run",code:byId("code-editor").value});});
+byId("stop-python").addEventListener("click",()=>stopPython("Python stopped. Load it again when you are ready."));
+byId("code-editor").addEventListener("keydown",event=>{if(event.key==="Tab"){event.preventDefault();const editor=event.currentTarget;editor.setRangeText("    ",editor.selectionStart,editor.selectionEnd,"end");save();}});
+
+</script>
+</body>
+</html>

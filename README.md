@@ -1,10 +1,21 @@
 # AI and ML with Python: practical beginner materials
 
-Course allocation: 20 teaching sessions of 120 minutes (40 hours), plus 12 existing self-study hours. Students have some inferential statistics background and no programming experience.
+## 12-class teaching plan
 
-## Current status
+The current teaching schedule runs for 12 two-hour classes (24 hours). Classes 1 and 2 have already been taught. The student homepage opens the current route, while reference lessons from the original plan remain available through its reference section.
 
-The student website homepage lists all 20 sessions. TL1–TL12 are prepared and connected to the homepage and each other. TL13–TL20 are clearly marked Planned and have not yet been authored as HTML lessons.
+| Class | Student lesson | Private guide |
+|---|---|---|
+| 3 | [Content-based recommendations](students/TL03/index.html) and the TL05 resource ranking challenge | [Class 3 guide](instructor/TL03/teacher_guide.md) |
+| 4 | [Collaborative and hybrid recommendations](students/TL04/index.html) and the TL05 three-method comparison | [Class 4 guide](instructor/TL04/teacher_guide.md) |
+| 5 | [Bayesian networks and decisions](students/Class05/index.html), combining original TL06–TL07 | [Class 5 guide](instructor/Class05/teacher_guide.md) |
+| 6 | [Statistical anomaly detection](students/Class06/index.html), adapting original TL08 | `instructor/Class06/teacher_guide.md` |
+
+Each class fits 120 minutes and includes worked calculations, Python, and an independent check. Class 5 uses one fictional example to connect conditional probabilities, exact inference, and expected losses. Class 6 compares z-scores and IQR fences on the same delivery data, then measures how a threshold affects false alarms, misses, precision and recall. Build the lessons with `sources/build_tl03.py`, `sources/build_tl04.py`, `sources/build_class05.py`, and `sources/build_class06.py`, then run `sources/package_students.py` to regenerate the student ZIP.
+
+## Original 20-session materials
+
+The original allocation was 20 teaching sessions of 120 minutes (40 hours), with 12 hours of self-study. The original TL01–TL12 lesson material is available as the basis for the compressed course. Original TL13–TL20 have outlines. Status and hours in the notes below describe the original sequence.
 
 The homepage and authored lesson use a dark theme by default. Print/PDF styles use light backgrounds for legibility.
 
@@ -32,7 +43,7 @@ TL11 introduces customer segmentation, DBSCAN and GMM within 120 minutes. Nine f
 
 TL12 covers segmentation applications, feature relevance/scaling/redundancy, algorithm choice and tuning within 120 minutes. Generalised DBSCAN compares features/radii across two aligned fictional periods using coverage, co-cluster pair Jaccard and raw-unit profiles; noise is excluded from group pairs/profiles. A guided 1D GMM compares actual K1/K2/K3 fits with nominal BIC and separate validation log-density. Default BIC/validation disagree, and an identical K2 start demonstrates initialisation sensitivity. Two independent offline boards, an unfinished three-TODO audit, debugging and a checked service-use proposal support explanation. Original assignments remain pending. Allocated self-study through TL12 is 6 of 12 hours, leaving 6; TL13 begins federated learning.
 
-- `students/index.html`: course homepage, 20-session roadmap, and laptop opening instructions.
+- `students/index.html`: course homepage, 12-class roadmap, original reference links, and laptop opening instructions.
 - `students/README.txt`: instructions for the complete course website.
 
 - `students/TL01/index.html`: standalone student lesson with explanations, editable answers, an offline prediction explorer, optional real Python execution, and code/answer downloads.
@@ -90,7 +101,7 @@ TL12 covers segmentation applications, feature relevance/scaling/redundancy, alg
 
 Share or publish only the `students/` directory. Use `distribution/AI-ML-student-website.zip` for the complete current course website. It includes the homepage and preserves lesson subfolders. Earlier Session 1-only exports are superseded. Do not share the project root or serve it as a website.
 
-`/instructor/` is excluded by `.gitignore`. This prevents normally adding currently untracked instructor files; Git ignore rules do not remove files already tracked. This workspace currently has no initialized Git repository. No Git commit or push has been made.
+The repository tracks student materials and authoring sources. Local instructor guides and generated distribution archives are excluded by `.gitignore`.
 
 If publishing later, set the website's publish directory to `students`. Keep private teaching materials outside it; do not hide teacher answers in HTML, JavaScript, comments, or a password-protected student page.
 
