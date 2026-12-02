@@ -15,7 +15,7 @@ Keep the website folders together so lessons and Python downloads stay linked.
 
 COURSE STATUS
 The course now has 12 two-hour classes. Classes 1-2 have been taught.
-Classes 3-9 are ready. Classes 10-12 show the remaining plan.
+Classes 3-12 are ready. All 12 classes are available.
 The homepage links to the original reference lessons below the roadmap.
 
 OFFLINE AND PYTHON

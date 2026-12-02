@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Class 11 · Meta-learning</title>
+<style>
+/* COURSE_STYLE */
+.field input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit}
+.formula{font:1rem/1.8 Consolas,monospace;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" aria-label="Lesson navigation">
+<div class="brand">AI + ML / PYTHON</div>
+<p class="small"><a href="../index.html#sessions">Course homepage</a> · <a href="../Class10/index.html">Class 10</a></p>
+<h2>Meta-learning</h2>
+<p class="small">Class 11 · 2 hours</p>
+<nav class="nav" aria-label="Lesson sections">
+<a href="#recall">Recall &amp; task split</a>
+<a href="#adapt">Adapt from support</a>
+<a href="#python">Check in Python</a>
+<a href="#practice">Change one support example</a>
+<a href="#compare">MAML, transfer &amp; RL</a>
+<a href="#explorer">Offline adaptation bench</a>
+<a href="#workspace">Python workspace</a>
+</nav>
+<div class="sidebar-tools">
+<p class="small" id="progress-label">0 of 4 activities marked complete</p>
+<progress id="progress" max="4" value="0" aria-labelledby="progress-label"></progress>
+<button type="button" data-export>Export my answers</button>
+<button type="button" data-print>Print / save as PDF</button>
+<p class="save-status" id="save-status" role="status">Checking local saving…</p>
+</div>
+</aside>
+<main>
+<header id="start">
+<p class="small"><a href="../index.html#sessions">Course homepage</a> / Class 11</p>
+<h1>How can a model adapt from two examples?</h1>
+<p class="lead">Start from a shared parameter, adapt it in one step on a tiny labelled support set, and test on a separate query set. Then connect that inner step to what MAML learns across tasks.</p>
+<details>
+<summary>Two-hour class plan</summary>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Minutes</th><th scope="col">Activity</th></tr></thead>
+<tbody>
+<tr><td>0–15</td><td>Recall mean prediction, MAE, and gradient steps; separate support and query sets.</td></tr>
+<tr><td>15–35</td><td>Work through one-step adaptation from a shared starting parameter by hand.</td></tr>
+<tr><td>35–55</td><td>Guided practice: test a larger learning rate and a poor starting parameter.</td></tr>
+<tr><td>55–60</td><td>Break</td></tr>
+<tr><td>60–80</td><td>Run the Python checkpoint and full adaptation script; verify hand calculations.</td></tr>
+<tr><td>80–100</td><td>Change one support example, predict the new query error, and explain the shift.</td></tr>
+<tr><td>100–113</td><td>Label the implemented algorithm and compare MAML, transfer learning, and RL.</td></tr>
+<tr><td>113–120</td><td>Complete the exit check and export your answers.</td></tr>
+</tbody>
+</table></div>
+</details>
+<div class="mobile-tools"><button type="button" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div>
+</header>
+
+<section id="recall">
+<h2>Separate the support set from the query set</h2>
+<p>In Class 1 you estimated a mean from historical delivery times and measured Mean Absolute Error (MAE) on separate outcomes. In Class 9 each site took one gradient step from a shared starting model using <code>learning_rate × (local_mean − start)</code>.</p>
+<p>In <strong>few-shot learning</strong>, a model faces a new task with only a handful of labelled examples. Every task uses two separate lists:</p>
+<ul>
+<li><strong>Support set:</strong> the small labelled set used to adapt the model to the new task. Today’s task gives 2 examples (2-shot).</li>
+<li><strong>Query set:</strong> a separate set from the same task used only to measure how well the adapted model predicts. Never include query examples in the adaptation step.</li>
+</ul>
+<label class="question" for="recall-answer">In your own words, what is the role of the support set versus the query set, and why must they stay separate?</label>
+<textarea class="answer" id="recall-answer" data-answer="recall-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="recall"> I can explain the difference between a support set and a query set.</label>
+</section>
+
+<section id="adapt">
+<h2>Adapt in one step from a shared starting parameter</h2>
+<p>Suppose a delivery predictor begins at a shared starting parameter <code>w0 = 20</code> minutes. A new route arrives with a 2-shot support set <code>[26, 30]</code> and a separate query set <code>[25, 29]</code>. Use learning rate <code>0.5</code>.</p>
+<p class="formula">support_mean = sum(support) / len(support)<br>w_adapted = w0 + learning_rate × (support_mean − w0)</p>
+<ol>
+<li>Compute the support mean: <code>(26 + 30) / 2 = 28</code>.</li>
+<li>Take one adaptation step: <code>w_adapted = 20 + 0.5 × (28 − 20) = 24</code>.</li>
+<li>Measure query MAE <strong>before</strong> adaptation (using <code>20</code>): <code>(|25 − 20| + |29 − 20|) / 2 = (5 + 9) / 2 = 7.0</code>.</li>
+<li>Measure query MAE <strong>after</strong> adaptation (using <code>24</code>): <code>(|25 − 24| + |29 − 24|) / 2 = (1 + 5) / 2 = 3.0</code>.</li>
+</ol>
+<p><strong>Guided practice:</strong> Predict what happens if you keep <code>support = [26, 30]</code> and change only <code>learning_rate</code> from <code>0.5</code> to <code>1.0</code>. Then restore <code>learning_rate = 0.5</code> and test a poor starting parameter <code>w0 = 10</code>. Check both in the <a href="#explorer">offline adaptation bench</a>.</p>
+<label class="question" for="adapt-answer">Record the adapted parameter and query MAE for rate = 1.0 (at w0 = 20) and for w0 = 10 (at rate = 0.5). Why does w0 still matter when you only take one step?</label>
+<textarea class="answer" id="adapt-answer" data-answer="adapt-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="adapt"> I can calculate one-step adaptation and query MAE by hand.</label>
+</section>
+
+<section id="python">
+<h2>Trace the adaptation in Python</h2>
+<pre data-executable="true"><code>w0 = 20.0
+rate = 0.5
+support = [26, 30]
+query = [25, 29]
+support_mean = sum(support) / len(support)
+w_adapted = w0 + rate * (support_mean - w0)
+mae_before = sum(abs(y - w0) for y in query) / len(query)
+mae_after = sum(abs(y - w_adapted) for y in query) / len(query)
+print(round(w_adapted, 6), round(mae_before, 6), round(mae_after, 6))</code></pre>
+<p>Run the checkpoint, then open <strong>One-step few-shot adaptation</strong> in the <a href="#workspace">Python workspace</a>. Locate <code>adapt_one_step</code> and <code>mean_absolute_error</code> and confirm that <code>query_set</code> never enters <code>adapt_one_step</code>.</p>
+</section>
+
+<section id="practice">
+<h2>Change one support example and predict the effect</h2>
+<ol>
+<li>Keep <code>w0 = 20</code>, <code>learning_rate = 0.5</code>, and <code>query_set = [25, 29]</code>.</li>
+<li>Replace the second support example <code>30</code> with <code>18</code>, so <code>support_set = [26, 18]</code>.</li>
+<li>Predict the new support mean, the adapted parameter, and the new query MAE by hand before running anything.</li>
+<li>Change <code>support_set = [26, 18]</code> in Python (or in the <a href="#explorer">offline bench</a>) and verify your prediction.</li>
+</ol>
+<p><strong>Supported route:</strong> Calculate <code>(26 + 18) / 2</code> first, then subtract <code>20</code>, multiply by <code>0.5</code>, and add back to <code>20</code> before touching the query numbers.</p>
+<label class="question" for="practice-answer">Write your hand prediction, the verified Python/explorer output, and explain why changing one example had such a large effect on query MAE.</label>
+<textarea class="answer" id="practice-answer" data-answer="practice-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="practice"> I predicted, verified, and explained the effect of changing one support example.</label>
+</section>
+
+<section id="compare">
+<h2>What this exercise implements vs. MAML, transfer learning, and RL</h2>
+<div class="callout">
+<p><strong>Algorithm label:</strong> This Python exercise implements <strong>one-step inner-loop gradient adaptation of a constant predictor from a fixed starting parameter</strong>. It does <strong>not</strong> run an outer meta-training loop across multiple tasks, so it is a single-task inner-loop demonstration rather than full MAML.</p>
+</div>
+<p><strong>How MAML works across tasks:</strong> Model-Agnostic Meta-Learning (MAML) adds an <strong>outer loop</strong> over many training tasks. Each task runs an inner step like ours on its support set, then evaluates on its query set. MAML uses those query errors across many tasks to update <code>w0</code> itself—learning an initialization that is easy to adapt in one or a few steps, even if <code>w0</code> is not optimal for any single task before adaptation.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Approach</th><th scope="col">What it learns from</th><th scope="col">How it differs from MAML</th></tr></thead>
+<tbody>
+<tr><th scope="row">Meta-learning (MAML)</th><td>Many tasks, each split into support and query sets</td><td>Explicitly optimizes the starting parameter <code>w0</code> for fast adaptation on new tasks.</td></tr>
+<tr><th scope="row">Transfer learning</th><td>One large source task, then fine-tuning on a target task</td><td>Source training optimizes performance on the source task itself, not few-step adaptability across tasks.</td></tr>
+<tr><th scope="row">Reinforcement learning (RL)</th><td>Scalar rewards from actions in an environment</td><td>Learns a sequential decision policy from trial-and-error rewards rather than supervised support/query pairs.</td></tr>
+</tbody>
+</table></div>
+<label class="question" for="compare-answer">Name the algorithm our Python script actually implements, and explain how MAML’s outer loop differs from transfer learning and reinforcement learning.</label>
+<textarea class="answer" id="compare-answer" data-answer="compare-answer"></textarea>
+<label class="question" for="exit-answer">Exit check: If a second new route has support [10, 14] and query [11, 15], why can w0 = 20 still be a useful starting point even though 20 is wrong for both routes before adaptation?</label>
+<textarea class="answer" id="exit-answer" data-answer="exit-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="compare"> I can label the implemented algorithm and distinguish MAML from transfer learning and RL.</label>
+<details><summary>30-minute self-study</summary>
+<p>Test that second task by hand: <code>w0 = 20</code>, <code>learning_rate = 0.5</code>, <code>support_set = [10, 14]</code>, <code>query_set = [11, 15]</code>. Spend ten minutes predicting <code>w_adapted</code> and both query MAEs, ten minutes checking in Python or the offline bench, and ten minutes writing why an initialization halfway between task groups helps one-step adaptation.</p>
+<label class="question" for="homework-answer">Record your hand calculations, verified output, and explanation of why w0 = 20 works for both the ~28 route and the ~12 route.</label>
+<textarea class="answer" id="homework-answer" data-answer="homework-answer"></textarea>
+</details>
+<div class="actions"><button type="button" class="primary" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div>
+<p class="status" id="export-status" role="status"></p>
+</section>
+
+<section id="explorer">
+<h2>Check few-shot adaptation offline</h2>
+<div class="card">
+<h3>One-step adaptation bench</h3>
+<div class="grid">
+<div class="field"><label for="start-param">Starting parameter w0</label><input id="start-param" type="number" step="any" value="20" data-persist></div>
+<div class="field"><label for="adapt-rate">Learning rate (0 to 1)</label><input id="adapt-rate" type="number" min="0" max="1" step="any" value="0.5" data-persist></div>
+<div class="field"><label for="support-values">Support set (comma-separated numbers)</label><input id="support-values" type="text" value="26, 30" data-persist></div>
+<div class="field"><label for="query-values">Query set (comma-separated numbers)</label><input id="query-values" type="text" value="25, 29" data-persist></div>
+</div>
+<div class="actions"><button type="button" class="primary" id="run-adapt">Adapt and evaluate</button></div>
+<p class="error" id="adapt-error" role="alert"></p>
+<p class="status" id="adapt-status" role="status">Predict the adapted parameter and query MAEs before calculating.</p>
+<div id="adapt-result" hidden aria-live="polite">
+<p id="support-summary"></p>
+<p id="adapted-output"></p>
+<p id="mae-output"></p>
+</div>
+</div>
+</section>
+<!-- PYTHON_WORKSPACE -->
+<footer><p><a href="../Class10/index.html">← Class 10</a> · <a href="../index.html#sessions">Course homepage</a> · <a href="../Class12/index.html">Continue to Class 12 →</a></p></footer>
+</main>
+</div>
+<script type="application/json" id="python-examples"><!-- EXAMPLE_JSON --></script>
+<script>/* LESSON_SCRIPT */</script>
+</body>
+</html>

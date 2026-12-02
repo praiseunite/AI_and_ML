@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Class 10 · Quantum computing and ML</title>
+<style>
+
+:root{--paper:#f5f3ed;--card:#fffefa;--ink:#203147;--muted:#596778;--line:#d9dedc;--blue:#214e76;--teal:#167467;--orange:#b14c2d;--code:#182b40;--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--blue)}button,input,textarea{font:inherit}button,a,input,textarea,summary{outline-offset:4px}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--orange)}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:10px 16px;background:white;color:var(--ink);font-weight:650}button:hover{border-color:var(--blue)}button:disabled{opacity:.55;cursor:not-allowed}.primary{background:var(--blue);color:white;border-color:var(--blue)}.layout{display:grid;grid-template-columns:254px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;padding:30px 23px;background:#eaece7;border-right:1px solid var(--line);overflow:auto}.brand{font-weight:850;letter-spacing:.12em;font-size:12px;color:var(--teal)}.sidebar h2{font-size:21px;line-height:1.3;margin:18px 0 5px}.small{font-size:13px;color:var(--muted)}.nav{display:grid;gap:7px;margin:26px 0}.nav a{text-decoration:none;color:var(--ink);padding:9px 10px;border-radius:8px;font-size:14px;line-height:1.4}.nav a:hover{background:#fffefa}.nav span{display:inline-block;width:26px;color:var(--teal);font-size:12px;font-weight:750}.sidebar progress{width:100%;height:8px;accent-color:var(--teal)}.sidebar button{width:100%;margin-top:9px;font-size:13px}main{max-width:1050px;width:100%;padding:48px 55px 70px;margin:auto}.eyebrow{color:var(--teal);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}h1{font-size:clamp(32px,4vw,53px);letter-spacing:-.045em;line-height:1.12;max-width:720px;margin:15px 0 20px}h2{font-size:27px;letter-spacing:-.025em;line-height:1.25;margin:6px 0 18px}h3{font-size:18px;line-height:1.4;margin:0 0 8px}p{margin:0 0 16px}.lead{font-size:19px;color:var(--muted);max-width:740px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}.chip{padding:5px 12px;border:1px solid var(--line);border-radius:30px;font-size:12px;background:var(--card)}section{margin:42px 0 0;padding-top:28px;border-top:1px solid var(--line)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:23px;margin:16px 0}.grid .card{margin:0}.callout{background:#e8f1ed;border-left:4px solid var(--teal);padding:17px 20px;border-radius:0 12px 12px 0;margin:20px 0}.callout p:last-child,.card p:last-child{margin-bottom:0}.question{display:block;margin:18px 0 7px;font-weight:650}.answer{width:100%;min-height:96px;border:1px solid #bcc7ca;border-radius:9px;background:white;color:var(--ink);padding:12px;resize:vertical}.answer.short{min-height:55px}.completion{display:flex;gap:10px;align-items:flex-start;margin-top:22px;font-size:14px;color:var(--muted)}.completion input{width:18px;height:18px;margin-top:4px;accent-color:var(--teal)}pre{margin:14px 0;background:var(--code);color:#e7f2f7;padding:20px;border-radius:12px;overflow:auto;font:14px/1.7 Consolas,"Liberation Mono",monospace;tab-size:4}code{font-family:Consolas,"Liberation Mono",monospace;font-size:.92em}p code,td code,li code,summary code{background:#edf0ed;padding:2px 5px;border-radius:4px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px}th{text-align:left;color:var(--teal);font-size:12px;text-transform:uppercase;letter-spacing:.04em}th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}ol,ul{padding-left:23px;margin:10px 0 18px}li{margin:7px 0}.steps{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}.steps span{background:white;border:1px solid var(--line);padding:8px 12px;border-radius:8px;font-size:13px}.step-no{color:var(--orange);font-weight:800;font-size:13px;margin-bottom:5px}details{background:var(--card);border:1px solid var(--line);padding:16px 20px;border-radius:12px;margin:12px 0}summary{cursor:pointer;font-weight:650}details[open] summary{margin-bottom:13px}.field{display:grid;gap:6px;margin:12px 0}.field input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #bcc7ca;background:white;color:var(--ink)}.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:15px 0}.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.metric{padding:18px 12px;background:#edf3ef;border-radius:12px}.metric strong{display:block;font-size:28px;line-height:1.25}.metric span{font-size:12px;color:var(--muted)}.error{color:#922f20;font-size:14px}.result-note{margin-top:16px;font-size:14px}.editor{width:100%;min-height:370px;resize:vertical;background:var(--code);color:#e7f2f7;border:1px solid #365069;border-radius:12px;padding:20px;font:14px/1.7 Consolas,"Liberation Mono",monospace;tab-size:4}.output{min-height:105px;max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}.notice{font-size:13px;color:var(--muted)}.status{font-size:13px;margin:8px 0;color:var(--muted)}footer{border-top:1px solid var(--line);padding-top:23px;margin-top:45px;color:var(--muted);font-size:12px}.mobile-tools{display:none}.save-status{font-size:12px;margin-top:12px;color:var(--muted)}.wide{grid-column:1/-1}
+:root{color-scheme:dark;--paper:#101a27;--card:#172435;--ink:#e7edf5;--muted:#abbbcc;--line:#344457;--blue:#93c7ff;--teal:#77d9c5;--orange:#f1a888;--code:#0a1420}
+button{background:var(--card)}.primary{color:#0c1b2b}.sidebar{background:#131f2e}.nav a:hover{background:#22374a}.callout{background:#17302f}.answer,.field input{background:#111d2c}p code,td code,li code,summary code{background:#25374b}.metric{background:#1a3439}.error{color:#ffb6a3}.editor{border-color:#45617d}.steps span{background:var(--card)}.lab-block{border-left:4px solid var(--orange)}.trace-current{border-left:4px solid var(--teal)}.timing{color:var(--orange);font-weight:750;font-size:13px}.trace-values td:first-child{font-family:Consolas,monospace}.trace-values td:nth-child(2){overflow-wrap:anywhere}
+@media(max-width:950px){.layout{grid-template-columns:210px minmax(0,1fr)}.sidebar{padding:24px 15px}main{padding:35px 28px}.grid{grid-template-columns:1fr}}
+@media(max-width:650px){.layout{display:block}.sidebar{position:relative;height:auto;padding:19px;border-right:0;border-bottom:1px solid var(--line)}.sidebar h2{margin-top:8px}.sidebar .nav{display:flex;overflow-x:auto;margin:15px 0 0;gap:4px}.nav a{white-space:nowrap;font-size:12px}.sidebar .sidebar-tools{display:none}main{padding:28px 19px 50px}.mobile-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}section{margin-top:30px}h2{font-size:24px}.card{padding:18px}.results{grid-template-columns:1fr}.metric strong{font-size:24px}pre,.editor{font-size:13px}}
+@media print{:root{color-scheme:light;--paper:white;--card:white;--ink:black;--muted:#444;--line:#ccc;--blue:#134d7a;--teal:#22594a;--code:#f1f1f1}body{background:white;color:black}.layout{display:block}.sidebar,.actions,.mobile-tools,.completion,button{display:none}main{padding:0;max-width:none}section{break-before:auto}.card,details{break-inside:avoid}.answer,.editor{border:1px solid #aaa;background:white;color:black}.callout,.metric,p code,td code,li code,summary code{background:#f1f1f1}.output,pre{white-space:pre-wrap;background:#f1f1f1;color:black}a{color:black;text-decoration:none}h1{font-size:32px}}
+
+.field select,.field input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit}
+.formula{font:1rem/1.8 Consolas,monospace;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" aria-label="Lesson navigation">
+<div class="brand">AI + ML / PYTHON</div>
+<p class="small"><a href="../index.html#sessions">Course homepage</a> · <a href="../Class09/index.html">Class 9</a></p>
+<h2>Quantum computing and ML</h2>
+<p class="small">Class 10 · 2 hours</p>
+<nav class="nav" aria-label="Lesson sections">
+<a href="#qubits">Read amplitudes</a>
+<a href="#gates">Apply two gates</a>
+<a href="#encoding">Encode an ML feature</a>
+<a href="#practice">Change one gate</a>
+<a href="#explorers">Offline simulators</a>
+<a href="#workspace">Python workspace</a>
+</nav>
+<div class="sidebar-tools">
+<p class="small" id="progress-label">0 of 4 activities marked complete</p>
+<progress id="progress" max="4" value="0" aria-labelledby="progress-label"></progress>
+<button type="button" data-export>Export my answers</button>
+<button type="button" data-print>Print / save as PDF</button>
+<p class="save-status" id="save-status" role="status">Checking local saving…</p>
+</div>
+</aside>
+<main>
+<header id="start">
+<p class="small"><a href="../index.html#sessions">Course homepage</a> / Class 10</p>
+<h1>How can one gate change what you measure?</h1>
+<p class="lead">Work through a one-qubit circuit by hand and in Python. Then use a measurement probability as the input to a small nearest-prototype classifier.</p>
+<details>
+<summary>Two-hour class plan</summary>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Minutes</th><th scope="col">Activity</th></tr></thead>
+<tbody>
+<tr><td>0–15</td><td>Read a one-qubit state and turn its amplitudes into probabilities.</td></tr>
+<tr><td>15–35</td><td>Apply the Hadamard gate twice and trace the two output amplitudes.</td></tr>
+<tr><td>35–55</td><td>Compare exact probabilities with repeated simulated measurements.</td></tr>
+<tr><td>55–60</td><td>Break</td></tr>
+<tr><td>60–80</td><td>Run the Python simulator and trace one gate and one measurement.</td></tr>
+<tr><td>80–98</td><td>Encode an angle and classify it using two labelled examples.</td></tr>
+<tr><td>98–113</td><td>Predict the effect of one extra gate, then verify it in Python.</td></tr>
+<tr><td>113–120</td><td>Explain what the simulation shows and export your work.</td></tr>
+</tbody>
+</table></div>
+</details>
+<div class="mobile-tools"><button type="button" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div>
+</header>
+
+<section id="qubits">
+<h2>Square the amplitudes to get probabilities</h2>
+<p>Measuring a qubit in the computational basis gives 0 or 1. We write its state as the pair <code>(a, b)</code>, with one amplitude for each result. In today’s circuits the amplitudes are real numbers. A general quantum state can use complex amplitudes, and its probabilities are squared magnitudes.</p>
+<p class="formula">P(0) = a² &nbsp;&nbsp; P(1) = b² &nbsp;&nbsp; a² + b² = 1</p>
+<p>Start with the state <code>(1, 0)</code>, also written <code>|0⟩</code>. It gives 0 every time. The state <code>(1/√2, 1/√2)</code> is a <strong>superposition</strong> of the basis states. It gives either result with probability <code>(1/√2)² = 1/2</code>.</p>
+<p>A negative amplitude also gives a nonnegative probability when squared. Keep the sign while applying gates because later gates can add and subtract amplitudes.</p>
+<label class="question" for="probability-answer">For the pair (1/√2, −1/√2), give both probabilities. Which amplitude changed sign compared with the first superposition?</label>
+<textarea class="answer" id="probability-answer" data-answer="probability-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="probabilities"> I can calculate measurement probabilities from amplitudes.</label>
+</section>
+
+<section id="gates">
+<h2>Apply H twice and trace the cancellation</h2>
+<p>A gate transforms the state before measurement. The <strong>Hadamard gate</strong>, written H, mixes the two amplitudes. The <strong>Z gate</strong> flips the sign of the second amplitude.</p>
+<p class="formula">H(a, b) = ((a + b)/√2, (a − b)/√2)<br>Z(a, b) = (a, −b)</p>
+<ol>
+<li>Apply H to <code>(1, 0)</code>. Both new amplitudes are <code>1/√2</code>.</li>
+<li>Apply H again. The first amplitude is <code>(1/√2 + 1/√2)/√2 = 1</code>. In the second amplitude the two terms cancel, giving <code>(1/√2 − 1/√2)/√2 = 0</code>.</li>
+<li>Square the final pair <code>(1, 0)</code>. In this ideal circuit the final measurement always gives 0. Adding or cancelling amplitudes this way is called <strong>interference</strong>.</li>
+</ol>
+<p>Each simulated measurement, or <strong>shot</strong>, prepares the starting state again, applies the chosen circuit, and measures once. With a single H the exact probability of seeing 1 is 0.5. A run of 40 shots has an expected 20 ones, and the observed count can vary.</p>
+<p>Use the <a href="#explorers">measurement simulator</a> to run H twice with 40 shots. Select a single H and rerun. Compare what stays fixed across repeated runs and what can vary.</p>
+<h3>Check the calculation in Python</h3>
+<pre data-executable="true"><code>from math import sqrt
+
+a, b = 1, 0
+for gate in ["H", "H"]:
+    a, b = (a + b) / sqrt(2), (a - b) / sqrt(2)
+    print(gate, round(a, 6), round(b, 6))
+print("P(0)", round(a ** 2, 6), "P(1)", round(b ** 2, 6))</code></pre>
+<p>Python evaluates both right-hand expressions before assigning the new pair. Run the checkpoint, then load the <a href="#workspace">full simulator</a> and locate the sampling loop. It uses a fixed random seed so the same Python settings produce repeatable counts.</p>
+<label class="question" for="gate-answer">Record the exact P(1) for H and for H → H. Write down one observed count for H and explain why it can differ from the expected count.</label>
+<textarea class="answer" id="gate-answer" data-answer="gate-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="gates"> I can trace H → H and distinguish an exact probability from a shot count.</label>
+</section>
+
+<section id="encoding">
+<h2>Use a measurement probability as an ML feature</h2>
+<p>In a hybrid workflow, a quantum circuit can transform an input, then a classical model can use a measured feature. In this example the input is an angle θ between 0° and 180°. A rotation called <code>Rᵧ(θ)</code> sends <code>|0⟩</code> to <code>(cos(θ/2), sin(θ/2))</code>. Use <strong>P(1) = sin²(θ/2)</strong> as the feature. Python converts degrees to radians before evaluating the sine.</p>
+<p>The classifier stores two labelled examples, called <strong>prototypes</strong>. Encoding 0° gives feature 0 and label Low. Encoding 180° gives feature 1 and label High. Like the nearest-example method from Class 7, compare the new feature to each stored feature by absolute distance.</p>
+<ol>
+<li>For 60°, the half-angle is 30°. Its sine is 1/2, so the feature is <code>(1/2)² = 0.25</code>.</li>
+<li>The feature is 0.25 away from Low and 0.75 away from High. Predict <strong>Low</strong>.</li>
+</ol>
+<p>The simulation uses exact probabilities for this exercise. On hardware, you could estimate the feature from the fraction of ones across many shots. Sampling and hardware noise can affect that estimate, especially near the boundary. To compare the usefulness of the encoding, test it against a classical baseline such as choosing the nearer endpoint from the original angle.</p>
+<label class="question" for="feature-answer">Calculate the feature and both distances for 120°. Predict the label, then check with Python or the offline angle classifier.</label>
+<textarea class="answer" id="feature-answer" data-answer="feature-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="feature"> I can explain how an encoded probability feeds the classifier.</label>
+</section>
+
+<section id="practice">
+<h2>Insert Z between the two H gates</h2>
+<ol>
+<li>Start again at <code>(1, 0)</code>. Write the state after the first H and then after Z. Predict which amplitude will cancel when you apply the final H.</li>
+<li>Square both final amplitudes. Predict the number of ones in 40 shots of this ideal circuit.</li>
+<li>Change only <code>gates = ["H", "Z", "H"]</code> in the full Python simulator. Run it and check your prediction. You can also choose H → Z → H in the <a href="#explorers">offline measurement simulator</a>.</li>
+</ol>
+<p><strong>Supported route</strong> Use <code>s = 1/√2</code>. Write the two numerators for the final H before dividing by √2.</p>
+<label class="question" for="practice-answer">Show the state after each gate and the measured output. Explain how a sign change affects the final measurement even though squaring after Z alone would still give equal probabilities.</label>
+<textarea class="answer" id="practice-answer" data-answer="practice-answer"></textarea>
+<label class="question" for="exit-answer">What did the laptop verify? What evidence would you need to claim a speed or accuracy benefit over a classical method?</label>
+<textarea class="answer" id="exit-answer" data-answer="exit-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="practice"> I predicted, checked and explained the effect of inserting Z.</label>
+<details><summary>30-minute self-study</summary>
+<p>Predict the measurement probabilities if the circuit stops after H → Z. Then calculate the encoded feature and both prototype distances for 90°. Spend ten minutes predicting, ten minutes checking, and ten minutes explaining why the angle classifier reports a tie.</p>
+<label class="question" for="homework-answer">Record both calculations and explain how the classifier could handle a tie when using sampled measurements.</label>
+<textarea class="answer" id="homework-answer" data-answer="homework-answer"></textarea>
+</details>
+<div class="actions"><button type="button" class="primary" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div>
+<p class="status" id="export-status" role="status"></p>
+</section>
+
+<section id="explorers">
+<h2>Check the circuit and feature offline</h2>
+<div class="card">
+<h3>Measurement simulator</h3>
+<div class="grid">
+<div class="field"><label for="circuit">Circuit starting at |0⟩</label><select id="circuit" data-persist>
+<option value="">No gates</option><option value="H">H</option><option value="H H" selected>H → H</option><option value="H Z">H → Z</option><option value="H Z H">H → Z → H</option>
+</select></div>
+<div class="field"><label for="shots">Shots (1 to 1,000)</label><input id="shots" type="number" min="1" max="1000" step="1" value="40" data-persist></div>
+</div>
+<div class="actions"><button type="button" class="primary" id="measure">Simulate measurements</button></div>
+<p class="error" id="circuit-error" role="alert"></p>
+<div id="circuit-result" hidden aria-live="polite">
+<p id="amplitude-output"></p><p id="exact-output"></p><p id="shot-output"></p>
+</div>
+</div>
+<div class="card">
+<h3>Angle classifier</h3>
+<div class="field"><label for="feature-angle">Angle in degrees (0 to 180)</label><input id="feature-angle" type="number" min="0" max="180" step="any" value="60" data-persist></div>
+<div class="actions"><button type="button" class="primary" id="classify">Encode and classify</button></div>
+<p class="error" id="feature-error" role="alert"></p>
+<div id="feature-result" hidden aria-live="polite">
+<p id="feature-output"></p><p id="distance-output"></p><p id="label-output"></p>
+</div>
+</div>
+</section>
+<section id="workspace"><h2>Your Python workspace.</h2><p><a href="qubit_demo.py" download>Download the qubit simulator</a></p><p><strong>Online:</strong> choose and Load example into editor, then Load Python, wait for Ready, and Run code. You can replace the editor with a short runnable stage. Loading an example and loading the runtime are separate actions.</p><p><strong>Offline:</strong> use local Python 3 in IDLE, Run → Run Module (F5), or a configured terminal in the program's folder, such as <code>python qubit_demo.py</code>. The simulator uses Python’s standard library.</p><div class="field"><label for="example-choice">Choose a Python example</label><select id="example-choice" data-persist><option value="qubit_demo.py">One-qubit simulator and angle classifier</option></select></div><p class="notice">Loading replaces editor text. Download changes first. Undo restores the text before the latest example load only while this page stays open.</p><div class="actions"><button type="button" id="load-example">Load example into editor</button><button type="button" id="undo-example" disabled>Undo last example load</button></div><p class="status" id="example-status" role="status">Editor starts with the qubit simulator, or your saved code.</p><label class="question" for="code-editor">Your editable Python code</label><textarea id="code-editor" class="editor" spellcheck="false" autocapitalize="off" autocomplete="off">&quot;&quot;&quot;Simulate one qubit, sample measurements and classify an encoded angle.&quot;&quot;&quot;
+import math
+import random
+
+
+gates = [&quot;H&quot;, &quot;H&quot;]
+shots = 40
+feature_angle = 60
+
+
+def apply_gate(state, gate):
+    a, b = state
+    if gate == &quot;H&quot;:
+        return ((a + b) / math.sqrt(2), (a - b) / math.sqrt(2))
+    if gate == &quot;Z&quot;:
+        return (a, -b)
+    raise ValueError(f&quot;Unknown gate: {gate}&quot;)
+
+
+def circuit_state(sequence):
+    state = (1.0, 0.0)
+    for gate in sequence:
+        state = apply_gate(state, gate)
+    return state
+
+
+def probabilities(state):
+    return tuple(amplitude ** 2 for amplitude in state)
+
+
+def count_ones(probability, count, seed=7):
+    rng = random.Random(seed)
+    return sum(rng.random() &lt; probability for _ in range(count))
+
+
+def encode_angle(degrees):
+    half_angle = math.radians(degrees) / 2
+    return (math.cos(half_angle), math.sin(half_angle))
+
+
+def classify_angle(degrees, prototypes):
+    feature = probabilities(encode_angle(degrees))[1]
+    distances = {
+        label: abs(feature - probabilities(encode_angle(angle))[1])
+        for label, angle in prototypes.items()
+    }
+    low, high = distances[&quot;Low&quot;], distances[&quot;High&quot;]
+    if math.isclose(low, high, rel_tol=0, abs_tol=1e-12):
+        return feature, distances, &quot;Tie&quot;
+    return feature, distances, &quot;Low&quot; if low &lt; high else &quot;High&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    state = circuit_state(gates)
+    p_zero, p_one = probabilities(state)
+    ones = count_ones(p_one, shots)
+    print(f&quot;Gates: {gates}&quot;)
+    print(f&quot;Amplitudes: ({state[0]:.6f}, {state[1]:.6f})&quot;)
+    print(f&quot;Exact: P(0)={p_zero:.6f}, P(1)={p_one:.6f}&quot;)
+    print(f&quot;{shots} shots: {shots - ones} zeros, {ones} ones&quot;)
+
+    prototypes = {&quot;Low&quot;: 0, &quot;High&quot;: 180}
+    feature, distances, label = classify_angle(feature_angle, prototypes)
+    print(f&quot;Angle {feature_angle} degrees: feature={feature:.6f}&quot;)
+    print(f&quot;Prototype distances: Low={distances[&#x27;Low&#x27;]:.6f}, High={distances[&#x27;High&#x27;]:.6f}&quot;)
+    print(f&quot;Predicted label: {label}&quot;)
+</textarea><div class="actions"><button type="button" id="load-python">Load Python (internet required)</button><button type="button" class="primary" id="run-python" disabled>Run code</button><button type="button" id="stop-python" disabled>Stop / reset Python</button><button type="button" id="download-code">Download my code</button></div><p class="status" id="python-status" role="status">Python is not loaded. Editing and downloading work offline.</p><pre class="output" id="python-output" aria-label="Python output" aria-live="polite">Your Python output will appear here.</pre><p class="notice">Each Run uses fresh Python variables. Stop / reset discards the runtime; load it again before running. Browser saving may be restricted, so export answers and download final code before closing.</p></section>
+<footer><p><a href="../Class09/index.html">← Class 9</a> · <a href="../index.html#sessions">Course homepage</a> · <a href="../Class11/index.html">Continue to Class 11 →</a></p></footer>
+</main>
+</div>
+<script type="application/json" id="python-examples">{"qubit_demo.py": "\"\"\"Simulate one qubit, sample measurements and classify an encoded angle.\"\"\"\nimport math\nimport random\n\n\ngates = [\"H\", \"H\"]\nshots = 40\nfeature_angle = 60\n\n\ndef apply_gate(state, gate):\n    a, b = state\n    if gate == \"H\":\n        return ((a + b) / math.sqrt(2), (a - b) / math.sqrt(2))\n    if gate == \"Z\":\n        return (a, -b)\n    raise ValueError(f\"Unknown gate: {gate}\")\n\n\ndef circuit_state(sequence):\n    state = (1.0, 0.0)\n    for gate in sequence:\n        state = apply_gate(state, gate)\n    return state\n\n\ndef probabilities(state):\n    return tuple(amplitude ** 2 for amplitude in state)\n\n\ndef count_ones(probability, count, seed=7):\n    rng = random.Random(seed)\n    return sum(rng.random() \u003c probability for _ in range(count))\n\n\ndef encode_angle(degrees):\n    half_angle = math.radians(degrees) / 2\n    return (math.cos(half_angle), math.sin(half_angle))\n\n\ndef classify_angle(degrees, prototypes):\n    feature = probabilities(encode_angle(degrees))[1]\n    distances = {\n        label: abs(feature - probabilities(encode_angle(angle))[1])\n        for label, angle in prototypes.items()\n    }\n    low, high = distances[\"Low\"], distances[\"High\"]\n    if math.isclose(low, high, rel_tol=0, abs_tol=1e-12):\n        return feature, distances, \"Tie\"\n    return feature, distances, \"Low\" if low \u003c high else \"High\"\n\n\nif __name__ == \"__main__\":\n    state = circuit_state(gates)\n    p_zero, p_one = probabilities(state)\n    ones = count_ones(p_one, shots)\n    print(f\"Gates: {gates}\")\n    print(f\"Amplitudes: ({state[0]:.6f}, {state[1]:.6f})\")\n    print(f\"Exact: P(0)={p_zero:.6f}, P(1)={p_one:.6f}\")\n    print(f\"{shots} shots: {shots - ones} zeros, {ones} ones\")\n\n    prototypes = {\"Low\": 0, \"High\": 180}\n    feature, distances, label = classify_angle(feature_angle, prototypes)\n    print(f\"Angle {feature_angle} degrees: feature={feature:.6f}\")\n    print(f\"Prototype distances: Low={distances['Low']:.6f}, High={distances['High']:.6f}\")\n    print(f\"Predicted label: {label}\")\n"}</script>
+<script>"use strict";
+const byId=id=>document.getElementById(id);
+const storageKey="aptech-ai-ml-class10-v1";
+const answerFields=Array.from(document.querySelectorAll("[data-answer]"));
+const completions=Array.from(document.querySelectorAll("[data-complete]"));
+const persisted=Array.from(document.querySelectorAll("[data-persist]"));
+const examples=JSON.parse(byId("python-examples").textContent);
+let canSave=true,undoCode=null;
+function updateProgress(){const count=completions.filter(field=>field.checked).length;byId("progress").max=completions.length;byId("progress").value=count;byId("progress-label").textContent=count+" of "+completions.length+" activities marked complete";}
+function state(){return {answers:Object.fromEntries(answerFields.map(field=>[field.dataset.answer,field.value])),completed:Object.fromEntries(completions.map(field=>[field.dataset.complete,field.checked])),inputs:Object.fromEntries(persisted.map(field=>[field.id,field.value])),code:byId("code-editor").value};}
+function save(){updateProgress();if(!canSave)return;try{localStorage.setItem(storageKey,JSON.stringify(state()));byId("save-status").textContent="Saved in this browser. Export to keep a portable copy.";}catch(error){canSave=false;byId("save-status").textContent="Browser saving unavailable. Export before closing.";}}
+try{const probe=storageKey+"-probe";localStorage.setItem(probe,"1");localStorage.removeItem(probe);const previous=JSON.parse(localStorage.getItem(storageKey)||"null");if(previous){answerFields.forEach(field=>{if(typeof previous.answers?.[field.dataset.answer]==="string")field.value=previous.answers[field.dataset.answer];});completions.forEach(field=>{field.checked=previous.completed?.[field.dataset.complete]===true;});persisted.forEach(field=>{if(typeof previous.inputs?.[field.id]==="string")field.value=previous.inputs[field.id];});if(typeof previous.code==="string")byId("code-editor").value=previous.code;}byId("save-status").textContent="Answers save in this browser. Export before changing devices.";}catch(error){canSave=false;byId("save-status").textContent="Browser saving unavailable. Export before closing.";}
+[...answerFields,byId("code-editor")].forEach(field=>field.addEventListener("input",save));completions.forEach(field=>field.addEventListener("change",save));updateProgress();
+function download(filename,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const link=document.createElement("a");link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+document.querySelectorAll("[data-export]").forEach(button=>button.addEventListener("click",()=>{const lines=["CLASS 10 — MY ANSWERS","Exported: "+new Date().toLocaleString(),""];answerFields.forEach(field=>{const label=document.querySelector('label[for="'+field.id+'"]');lines.push(label?label.textContent.trim():field.dataset.answer,field.value.trim()||"[Not answered]","");});lines.push("PYTHON EDITOR",byId("code-editor").value,"","CIRCUIT AND FEATURE SETTINGS");persisted.forEach(field=>{const label=document.querySelector('label[for="'+field.id+'"]');lines.push((label?label.textContent.trim():field.id)+": "+(field.value||"[Blank]"));});lines.push("","Gates act on amplitudes; squaring amplitudes gives exact measurement probabilities.","The angle classifier compares exact P(1) values with two labelled prototypes.","Record observed outputs and support needed in your answers. No work is submitted automatically.");download("class-10-my-answers.txt",lines.join("\n"),"text/plain;charset=utf-8");byId("export-status").textContent="Your answer download was requested. Keep it with your final Python file.";}));
+document.querySelectorAll("[data-print]").forEach(button=>button.addEventListener("click",()=>window.print()));
+byId("download-code").addEventListener("click",()=>download("my_class_10.py",byId("code-editor").value+"\n","text/x-python;charset=utf-8"));
+byId("load-example").addEventListener("click", () => {
+    undoCode = byId("code-editor").value;
+    byId("code-editor").value = examples["qubit_demo.py"];
+    byId("undo-example").disabled = false;
+    byId("example-status").textContent = "Loaded the qubit simulator. Undo restores your previous editor text.";
+    save();
+});
+
+byId("undo-example").addEventListener("click", () => {
+    if (undoCode === null) return;
+    byId("code-editor").value = undoCode;
+    undoCode = null;
+    byId("undo-example").disabled = true;
+    byId("example-status").textContent = "Restored your previous editor text.";
+    save();
+});
+
+const numericPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+const readNumber = id => {
+    const el = byId(id);
+    if ("valueAsNumber" in el) return el.valueAsNumber;
+    const raw = String(el.value ?? "").trim();
+    return numericPattern.test(raw) ? Number(raw) : NaN;
+};
+const formatNumber = value => String(Number(value.toFixed(6)));
+const benches = [
+    {fields: ["circuit", "shots"], result: "circuit-result", error: "circuit-error"},
+    {fields: ["feature-angle"], result: "feature-result", error: "feature-error"},
+];
+for (const bench of benches) {
+    for (const id of bench.fields) {
+        const clear = () => {
+            byId(bench.result).hidden = true;
+            byId(bench.error).textContent = "";
+            save();
+        };
+        byId(id).addEventListener("input", clear);
+        byId(id).addEventListener("change", clear);
+    }
+}
+
+byId("measure").addEventListener("click", () => {
+    const shots = readNumber("shots");
+    const result = byId("circuit-result");
+    const error = byId("circuit-error");
+    result.hidden = true;
+    error.textContent = "";
+    if (!Number.isInteger(shots) || shots < 1 || shots > 1000) {
+        error.textContent = "Enter a whole number of shots from 1 to 1,000.";
+        return;
+    }
+
+    let a = 1;
+    let b = 0;
+    for (const gate of byId("circuit").value.split(" ").filter(Boolean)) {
+        if (gate === "H") {
+            [a, b] = [(a + b) / Math.SQRT2, (a - b) / Math.SQRT2];
+        } else if (gate === "Z") {
+            b = -b;
+        }
+    }
+    const pOne = b ** 2;
+    let ones = 0;
+    for (let shot = 0; shot < shots; shot++) {
+        ones += Number(Math.random() < pOne);
+    }
+    byId("amplitude-output").textContent = "Amplitudes: (" + formatNumber(a) + ", " + formatNumber(b) + ")";
+    byId("exact-output").textContent = "Exact probabilities: P(0) = " + formatNumber(a ** 2) + ", P(1) = " + formatNumber(pOne);
+    byId("shot-output").textContent = shots + " shots: " + (shots - ones) + " zeros, " + ones + " ones";
+    result.hidden = false;
+});
+
+byId("classify").addEventListener("click", () => {
+    const angle = readNumber("feature-angle");
+    const result = byId("feature-result");
+    const error = byId("feature-error");
+    result.hidden = true;
+    error.textContent = "";
+    if (!Number.isFinite(angle) || angle < 0 || angle > 180) {
+        error.textContent = "Enter an angle between 0 and 180 degrees.";
+        return;
+    }
+
+    const feature = Math.sin(angle * Math.PI / 360) ** 2;
+    const low = feature;
+    const high = 1 - feature;
+    const label = Math.abs(low - high) <= 1e-12 ? "Tie" : low < high ? "Low" : "High";
+    byId("feature-output").textContent = "Feature P(1) = " + formatNumber(feature);
+    byId("distance-output").textContent = "Prototype distances: Low = " + formatNumber(low) + ", High = " + formatNumber(high);
+    byId("label-output").textContent = "Predicted label: " + label;
+    result.hidden = false;
+});
+
+let pythonWorker=null,workerUrl=null,pythonReady=false,pythonRunning=false,loadTimer=null,runTimer=null;
+const pythonSource=String.raw`let pyodide;
+const base="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+self.onmessage=async event=>{
+  const msg=event.data;
+  if(msg.type==="load"){
+    try{importScripts(base+"pyodide.js");pyodide=await loadPyodide({indexURL:base,stdout:text=>self.postMessage({type:"output",text}),stderr:text=>self.postMessage({type:"output",text})});self.postMessage({type:"ready"});}
+    catch(error){self.postMessage({type:"load-error",text:String(error)});}
+  }else if(msg.type==="run"&&pyodide){
+    let globals;
+    try{globals=pyodide.toPy({});globals.set("__name__","__main__");const result=await pyodide.runPythonAsync(msg.code,{globals});if(result&&typeof result.destroy==="function")result.destroy();self.postMessage({type:"done"});}
+    catch(error){self.postMessage({type:"execution-error",text:String(error)});}
+    finally{if(globals)globals.destroy();}
+  }
+};`;
+function pythonButtons(){byId("load-python").disabled=!!pythonWorker;byId("run-python").disabled=!pythonReady||pythonRunning;byId("stop-python").disabled=!pythonWorker;}
+function stopPython(message){clearTimeout(loadTimer);clearTimeout(runTimer);if(pythonWorker)pythonWorker.terminate();if(workerUrl)URL.revokeObjectURL(workerUrl);pythonWorker=null;workerUrl=null;pythonReady=false;pythonRunning=false;pythonButtons();byId("python-status").textContent=message;}
+function finishRun(message){clearTimeout(runTimer);pythonRunning=false;pythonButtons();byId("python-status").textContent=message;}
+byId("load-python").addEventListener("click",()=>{byId("python-status").textContent="Loading Python from jsDelivr. Keep your internet connection available…";byId("python-output").textContent="";try{workerUrl=URL.createObjectURL(new Blob([pythonSource],{type:"application/javascript"}));pythonWorker=new Worker(workerUrl);pythonButtons();pythonWorker.onmessage=event=>{const msg=event.data;if(msg.type==="ready"){clearTimeout(loadTimer);pythonReady=true;pythonButtons();byId("python-status").textContent="Python is ready. Predict the output, then press Run code.";}else if(msg.type==="output"){if(byId("python-output").textContent.length>50000){stopPython("Stopped: output limit reached. Reduce repeated output, then reload Python.");return;}byId("python-output").textContent+=msg.text+"\n";}else if(msg.type==="done"){if(!byId("python-output").textContent)byId("python-output").textContent="The program finished without displayed output. Use print(...) to display a value.";finishRun("Finished. Explain what the output means before changing the code.");}else if(msg.type==="execution-error"){byId("python-output").textContent+=msg.text+"\n";finishRun("Python reported an error. Read the last line, find the cause, and try again.");}else if(msg.type==="load-error"){byId("python-output").textContent=msg.text;stopPython("Python could not load. Check your connection or download the code to run locally.");}};pythonWorker.onerror=event=>{byId("python-output").textContent=event.message||"The browser could not start the Python runtime.";stopPython("Python could not start here. Try another modern browser or run the downloaded code locally.");};loadTimer=setTimeout(()=>stopPython("Loading timed out. Retry with internet, or download the code to run locally."),60000);pythonWorker.postMessage({type:"load"});}catch(error){byId("python-output").textContent=String(error);stopPython("This browser could not start Python. Download the code to run locally.");}});
+byId("run-python").addEventListener("click",()=>{if(!pythonReady||pythonRunning||!pythonWorker)return;pythonRunning=true;pythonButtons();byId("python-output").textContent="";byId("python-status").textContent="Running your Python code…";save();runTimer=setTimeout(()=>stopPython("Stopped after 15 seconds. Check for an endless loop, then load Python again."),15000);pythonWorker.postMessage({type:"run",code:byId("code-editor").value});});
+byId("stop-python").addEventListener("click",()=>stopPython("Python stopped. Load it again when you are ready."));
+byId("code-editor").addEventListener("keydown",event=>{if(event.key==="Tab"){event.preventDefault();const editor=event.currentTarget;editor.setRangeText("    ",editor.selectionStart,editor.selectionEnd,"end");save();}});
+
+</script>
+</body>
+</html>

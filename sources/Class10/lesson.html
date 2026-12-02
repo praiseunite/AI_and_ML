@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Class 10 · Quantum computing and ML</title>
+<style>
+/* COURSE_STYLE */
+.field select,.field input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit}
+.formula{font:1rem/1.8 Consolas,monospace;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" aria-label="Lesson navigation">
+<div class="brand">AI + ML / PYTHON</div>
+<p class="small"><a href="../index.html#sessions">Course homepage</a> · <a href="../Class09/index.html">Class 9</a></p>
+<h2>Quantum computing and ML</h2>
+<p class="small">Class 10 · 2 hours</p>
+<nav class="nav" aria-label="Lesson sections">
+<a href="#qubits">Read amplitudes</a>
+<a href="#gates">Apply two gates</a>
+<a href="#encoding">Encode an ML feature</a>
+<a href="#practice">Change one gate</a>
+<a href="#explorers">Offline simulators</a>
+<a href="#workspace">Python workspace</a>
+</nav>
+<div class="sidebar-tools">
+<p class="small" id="progress-label">0 of 4 activities marked complete</p>
+<progress id="progress" max="4" value="0" aria-labelledby="progress-label"></progress>
+<button type="button" data-export>Export my answers</button>
+<button type="button" data-print>Print / save as PDF</button>
+<p class="save-status" id="save-status" role="status">Checking local saving…</p>
+</div>
+</aside>
+<main>
+<header id="start">
+<p class="small"><a href="../index.html#sessions">Course homepage</a> / Class 10</p>
+<h1>How can one gate change what you measure?</h1>
+<p class="lead">Work through a one-qubit circuit by hand and in Python. Then use a measurement probability as the input to a small nearest-prototype classifier.</p>
+<details>
+<summary>Two-hour class plan</summary>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Minutes</th><th scope="col">Activity</th></tr></thead>
+<tbody>
+<tr><td>0–15</td><td>Read a one-qubit state and turn its amplitudes into probabilities.</td></tr>
+<tr><td>15–35</td><td>Apply the Hadamard gate twice and trace the two output amplitudes.</td></tr>
+<tr><td>35–55</td><td>Compare exact probabilities with repeated simulated measurements.</td></tr>
+<tr><td>55–60</td><td>Break</td></tr>
+<tr><td>60–80</td><td>Run the Python simulator and trace one gate and one measurement.</td></tr>
+<tr><td>80–98</td><td>Encode an angle and classify it using two labelled examples.</td></tr>
+<tr><td>98–113</td><td>Predict the effect of one extra gate, then verify it in Python.</td></tr>
+<tr><td>113–120</td><td>Explain what the simulation shows and export your work.</td></tr>
+</tbody>
+</table></div>
+</details>
+<div class="mobile-tools"><button type="button" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div>
+</header>
+
+<section id="qubits">
+<h2>Square the amplitudes to get probabilities</h2>
+<p>Measuring a qubit in the computational basis gives 0 or 1. We write its state as the pair <code>(a, b)</code>, with one amplitude for each result. In today’s circuits the amplitudes are real numbers. A general quantum state can use complex amplitudes, and its probabilities are squared magnitudes.</p>
+<p class="formula">P(0) = a² &nbsp;&nbsp; P(1) = b² &nbsp;&nbsp; a² + b² = 1</p>
+<p>Start with the state <code>(1, 0)</code>, also written <code>|0⟩</code>. It gives 0 every time. The state <code>(1/√2, 1/√2)</code> is a <strong>superposition</strong> of the basis states. It gives either result with probability <code>(1/√2)² = 1/2</code>.</p>
+<p>A negative amplitude also gives a nonnegative probability when squared. Keep the sign while applying gates because later gates can add and subtract amplitudes.</p>
+<label class="question" for="probability-answer">For the pair (1/√2, −1/√2), give both probabilities. Which amplitude changed sign compared with the first superposition?</label>
+<textarea class="answer" id="probability-answer" data-answer="probability-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="probabilities"> I can calculate measurement probabilities from amplitudes.</label>
+</section>
+
+<section id="gates">
+<h2>Apply H twice and trace the cancellation</h2>
+<p>A gate transforms the state before measurement. The <strong>Hadamard gate</strong>, written H, mixes the two amplitudes. The <strong>Z gate</strong> flips the sign of the second amplitude.</p>
+<p class="formula">H(a, b) = ((a + b)/√2, (a − b)/√2)<br>Z(a, b) = (a, −b)</p>
+<ol>
+<li>Apply H to <code>(1, 0)</code>. Both new amplitudes are <code>1/√2</code>.</li>
+<li>Apply H again. The first amplitude is <code>(1/√2 + 1/√2)/√2 = 1</code>. In the second amplitude the two terms cancel, giving <code>(1/√2 − 1/√2)/√2 = 0</code>.</li>
+<li>Square the final pair <code>(1, 0)</code>. In this ideal circuit the final measurement always gives 0. Adding or cancelling amplitudes this way is called <strong>interference</strong>.</li>
+</ol>
+<p>Each simulated measurement, or <strong>shot</strong>, prepares the starting state again, applies the chosen circuit, and measures once. With a single H the exact probability of seeing 1 is 0.5. A run of 40 shots has an expected 20 ones, and the observed count can vary.</p>
+<p>Use the <a href="#explorers">measurement simulator</a> to run H twice with 40 shots. Select a single H and rerun. Compare what stays fixed across repeated runs and what can vary.</p>
+<h3>Check the calculation in Python</h3>
+<pre data-executable="true"><code>from math import sqrt
+
+a, b = 1, 0
+for gate in ["H", "H"]:
+    a, b = (a + b) / sqrt(2), (a - b) / sqrt(2)
+    print(gate, round(a, 6), round(b, 6))
+print("P(0)", round(a ** 2, 6), "P(1)", round(b ** 2, 6))</code></pre>
+<p>Python evaluates both right-hand expressions before assigning the new pair. Run the checkpoint, then load the <a href="#workspace">full simulator</a> and locate the sampling loop. It uses a fixed random seed so the same Python settings produce repeatable counts.</p>
+<label class="question" for="gate-answer">Record the exact P(1) for H and for H → H. Write down one observed count for H and explain why it can differ from the expected count.</label>
+<textarea class="answer" id="gate-answer" data-answer="gate-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="gates"> I can trace H → H and distinguish an exact probability from a shot count.</label>
+</section>
+
+<section id="encoding">
+<h2>Use a measurement probability as an ML feature</h2>
+<p>In a hybrid workflow, a quantum circuit can transform an input, then a classical model can use a measured feature. In this example the input is an angle θ between 0° and 180°. A rotation called <code>Rᵧ(θ)</code> sends <code>|0⟩</code> to <code>(cos(θ/2), sin(θ/2))</code>. Use <strong>P(1) = sin²(θ/2)</strong> as the feature. Python converts degrees to radians before evaluating the sine.</p>
+<p>The classifier stores two labelled examples, called <strong>prototypes</strong>. Encoding 0° gives feature 0 and label Low. Encoding 180° gives feature 1 and label High. Like the nearest-example method from Class 7, compare the new feature to each stored feature by absolute distance.</p>
+<ol>
+<li>For 60°, the half-angle is 30°. Its sine is 1/2, so the feature is <code>(1/2)² = 0.25</code>.</li>
+<li>The feature is 0.25 away from Low and 0.75 away from High. Predict <strong>Low</strong>.</li>
+</ol>
+<p>The simulation uses exact probabilities for this exercise. On hardware, you could estimate the feature from the fraction of ones across many shots. Sampling and hardware noise can affect that estimate, especially near the boundary. To compare the usefulness of the encoding, test it against a classical baseline such as choosing the nearer endpoint from the original angle.</p>
+<label class="question" for="feature-answer">Calculate the feature and both distances for 120°. Predict the label, then check with Python or the offline angle classifier.</label>
+<textarea class="answer" id="feature-answer" data-answer="feature-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="feature"> I can explain how an encoded probability feeds the classifier.</label>
+</section>
+
+<section id="practice">
+<h2>Insert Z between the two H gates</h2>
+<ol>
+<li>Start again at <code>(1, 0)</code>. Write the state after the first H and then after Z. Predict which amplitude will cancel when you apply the final H.</li>
+<li>Square both final amplitudes. Predict the number of ones in 40 shots of this ideal circuit.</li>
+<li>Change only <code>gates = ["H", "Z", "H"]</code> in the full Python simulator. Run it and check your prediction. You can also choose H → Z → H in the <a href="#explorers">offline measurement simulator</a>.</li>
+</ol>
+<p><strong>Supported route</strong> Use <code>s = 1/√2</code>. Write the two numerators for the final H before dividing by √2.</p>
+<label class="question" for="practice-answer">Show the state after each gate and the measured output. Explain how a sign change affects the final measurement even though squaring after Z alone would still give equal probabilities.</label>
+<textarea class="answer" id="practice-answer" data-answer="practice-answer"></textarea>
+<label class="question" for="exit-answer">What did the laptop verify? What evidence would you need to claim a speed or accuracy benefit over a classical method?</label>
+<textarea class="answer" id="exit-answer" data-answer="exit-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="practice"> I predicted, checked and explained the effect of inserting Z.</label>
+<details><summary>30-minute self-study</summary>
+<p>Predict the measurement probabilities if the circuit stops after H → Z. Then calculate the encoded feature and both prototype distances for 90°. Spend ten minutes predicting, ten minutes checking, and ten minutes explaining why the angle classifier reports a tie.</p>
+<label class="question" for="homework-answer">Record both calculations and explain how the classifier could handle a tie when using sampled measurements.</label>
+<textarea class="answer" id="homework-answer" data-answer="homework-answer"></textarea>
+</details>
+<div class="actions"><button type="button" class="primary" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div>
+<p class="status" id="export-status" role="status"></p>
+</section>
+
+<section id="explorers">
+<h2>Check the circuit and feature offline</h2>
+<div class="card">
+<h3>Measurement simulator</h3>
+<div class="grid">
+<div class="field"><label for="circuit">Circuit starting at |0⟩</label><select id="circuit" data-persist>
+<option value="">No gates</option><option value="H">H</option><option value="H H" selected>H → H</option><option value="H Z">H → Z</option><option value="H Z H">H → Z → H</option>
+</select></div>
+<div class="field"><label for="shots">Shots (1 to 1,000)</label><input id="shots" type="number" min="1" max="1000" step="1" value="40" data-persist></div>
+</div>
+<div class="actions"><button type="button" class="primary" id="measure">Simulate measurements</button></div>
+<p class="error" id="circuit-error" role="alert"></p>
+<div id="circuit-result" hidden aria-live="polite">
+<p id="amplitude-output"></p><p id="exact-output"></p><p id="shot-output"></p>
+</div>
+</div>
+<div class="card">
+<h3>Angle classifier</h3>
+<div class="field"><label for="feature-angle">Angle in degrees (0 to 180)</label><input id="feature-angle" type="number" min="0" max="180" step="any" value="60" data-persist></div>
+<div class="actions"><button type="button" class="primary" id="classify">Encode and classify</button></div>
+<p class="error" id="feature-error" role="alert"></p>
+<div id="feature-result" hidden aria-live="polite">
+<p id="feature-output"></p><p id="distance-output"></p><p id="label-output"></p>
+</div>
+</div>
+</section>
+<!-- PYTHON_WORKSPACE -->
+<footer><p><a href="../Class09/index.html">← Class 9</a> · <a href="../index.html#sessions">Course homepage</a> · <a href="../Class11/index.html">Continue to Class 11 →</a></p></footer>
+</main>
+</div>
+<script type="application/json" id="python-examples"><!-- EXAMPLE_JSON --></script>
+<script>/* LESSON_SCRIPT */</script>
+</body>
+</html>

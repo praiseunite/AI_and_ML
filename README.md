@@ -1,5 +1,7 @@
 # AI and ML with Python: practical beginner materials
 
+[Open the student course website](https://praiseunite.github.io/AI_and_ML/)
+
 ## 12-class teaching plan
 
 The current teaching schedule runs for 12 two-hour classes (24 hours). Classes 1 and 2 have already been taught. The student homepage opens the current route, while reference lessons from the original plan remain available through its reference section.
@@ -13,8 +15,11 @@ The current teaching schedule runs for 12 two-hour classes (24 hours). Classes 1
 | 7 | [ML-based anomaly detection](students/Class07/index.html), adapting original TL09 | `instructor/Class07/teacher_guide.md` |
 | 8 | [Customer segmentation](students/Class08/index.html), adapting original TL11–TL12 | `instructor/Class08/teacher_guide.md` |
 | 9 | [Federated learning](students/Class09/index.html), following the original TL13 outline | `instructor/Class09/teacher_guide.md` |
+| 10 | [Quantum computing and ML](students/Class10/index.html) | `instructor/Class10/teacher_guide.md` |
+| 11 | [Meta-learning](students/Class11/index.html) | `instructor/Class11/teacher_guide.md` |
+| 12 | [Final practical and review](students/Class12/index.html) | `instructor/Class12/teacher_guide.md` |
 
-Each class fits 120 minutes and includes worked calculations, Python, and an independent check. Class 5 uses one fictional example to connect conditional probabilities, exact inference, and expected losses. Class 6 compares z-scores and IQR fences on the same delivery data, then measures how a threshold affects false alarms, misses, precision and recall. Class 7 compares nearest-reference novelty detection and supervised nearest-neighbour classification on the same fictional flow cases. Class 8 uses the same nine fictional customer records to compare dense groups and fractional memberships. Class 9 introduces record-weighted local updates, participation bias, and secure aggregation through a classroom masked sum. Build the lessons with `sources/build_tl03.py`, `sources/build_tl04.py`, `sources/build_class05.py`, `sources/build_class06.py`, `sources/build_class07.py`, `sources/build_class08.py`, and `sources/build_class09.py`, then run `sources/package_students.py` to regenerate the student ZIP.
+Each class fits 120 minutes and includes worked calculations, Python, and an independent check. Class 5 uses one fictional example to connect conditional probabilities, exact inference, and expected losses. Class 6 compares z-scores and IQR fences on the same delivery data, then measures how a threshold affects false alarms, misses, precision and recall. Class 7 compares nearest-reference novelty detection and supervised nearest-neighbour classification on the same fictional flow cases. Class 8 uses the same nine fictional customer records to compare dense groups and fractional memberships. Class 9 introduces record-weighted local updates, participation bias, and secure aggregation through a classroom masked sum. Class 10 traces a one-qubit circuit with H and Z gates, compares exact probabilities with repeated measurement shots, and classifies an encoded angle using two labelled prototypes. Class 11 implements one-step inner-loop gradient adaptation on a two-shot support set and separate query set, then contrasts that inner step with MAML's outer loop, transfer learning, and reinforcement learning. Class 12 consolidates content recommendation, Bayesian expected-loss decisions, and min-max scaled flow novelty in a three-case practical alongside a Classes 9–11 interpretation review. Build the lessons with `sources/build_tl03.py`, `sources/build_tl04.py`, `sources/build_class05.py`, `sources/build_class06.py`, `sources/build_class07.py`, `sources/build_class08.py`, `sources/build_class09.py`, `sources/build_class10.py`, `sources/build_class11.py`, and `sources/build_class12.py`, then run `sources/package_students.py` to regenerate the student ZIP.
 
 ## Original 20-session materials
 

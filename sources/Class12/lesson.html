@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Class 12 · Final practical and review</title>
+<style>
+/* COURSE_STYLE */
+.field input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit}
+.formula{font:1rem/1.8 Consolas,monospace;overflow-wrap:anywhere}
+.pipeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:16px 0}
+.pipe-step{background:#122234;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.pipe-badge{display:inline-block;font-size:12px;font-weight:750;padding:3px 8px;border-radius:8px;background:#1b3854;color:var(--blue);align-self:flex-start}
+.pipe-step.teal .pipe-badge{background:#183a36;color:var(--teal)}
+.pipe-step.amber .pipe-badge{background:#3d2f18;color:#f4cb78}
+.pipe-step p{margin:0;font-size:13px;line-height:1.45}
+.pipe-note{background:#152c2b;border:1px solid #2e5d58;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:650;margin:8px 0 18px}
+.plot-wrap{background:#0d1724;border:1px solid var(--line);border-radius:10px;padding:8px}
+.plot-wrap svg{width:100%;height:auto;display:block}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" aria-label="Lesson navigation">
+<div class="brand">AI + ML / PYTHON</div>
+<p class="small"><a href="../index.html#sessions">Course homepage</a> · <a href="../Class11/index.html">Class 11</a></p>
+<h2>Final practical and review</h2>
+<p class="small">Class 12 · 2 hours</p>
+<nav class="nav" aria-label="Lesson sections">
+<a href="#case1">Case 1 · Recommendation</a>
+<a href="#case2">Case 2 · Bayesian decision</a>
+<a href="#case3">Case 3 · Anomaly detection</a>
+<a href="#review">Classes 9–11 review</a>
+<a href="#explorers">Offline practical bench</a>
+<a href="#workspace">Python workspace</a>
+</nav>
+<div class="sidebar-tools">
+<p class="small" id="progress-label">0 of 4 activities marked complete</p>
+<progress id="progress" max="4" value="0" aria-labelledby="progress-label"></progress>
+<button type="button" data-export>Export my answers</button>
+<button type="button" data-print>Print / save as PDF</button>
+<p class="save-status" id="save-status" role="status">Checking local saving…</p>
+</div>
+</aside>
+<main>
+<header id="start">
+<p class="small"><a href="../index.html#sessions">Course homepage</a> / Class 12</p>
+<h1>Predict, run, and explain across three practical cases</h1>
+<p class="lead">Work independently through three short cases—content recommendation, a Bayesian decision, and flow novelty detection—then interpret one key idea from Classes 9–11.</p>
+<details>
+<summary>Two-hour class plan</summary>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Minutes</th><th scope="col">Activity</th></tr></thead>
+<tbody>
+<tr><td>0–10</td><td>Briefing: review the predict → run/inspect → explain workflow for all three cases.</td></tr>
+<tr><td>10–35</td><td>Case 1 independent work: score recommendations, exclude completed items, test a weight change, and review.</td></tr>
+<tr><td>35–60</td><td>Case 2 independent work: compute a Bayesian posterior and expected losses, test a cost change, and review.</td></tr>
+<tr><td>60–65</td><td>Break</td></tr>
+<tr><td>65–90</td><td>Case 3 independent work: scale two flow features, check nearest-reference distance, test a threshold/flow change, and review.</td></tr>
+<tr><td>90–105</td><td>Classes 9–11 interpretation question: explain site absence, quantum phase interference, and support/query separation.</td></tr>
+<tr><td>105–120</td><td>Final feedback, self-check against common mistakes, and export answers and code.</td></tr>
+</tbody>
+</table></div>
+</details>
+<div class="mobile-tools"><button type="button" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div>
+</header>
+
+<section id="case1">
+<h2>Case 1 · Content-based recommendation</h2>
+<div class="pipeline" aria-label="Recommendation pipeline">
+<div class="pipe-step"><span class="pipe-badge">1. User Weights</span><p>Preferences for <code>[short, practical, python]</code> are <code>[2, 1, 3]</code>.</p></div>
+<div class="pipe-step"><span class="pipe-badge">2. Item Features</span><p>Intro Script <code>[1,1,0]</code>, Python Lab <code>[0,1,1]</code>, Quick Tips <code>[1,0,1]</code>, Already Done <code>[1,1,1]</code>.</p></div>
+<div class="pipe-step teal"><span class="pipe-badge">3. Filter Completed</span><p>Skip any item marked <code>completed = True</code> before ranking.</p></div>
+<div class="pipe-step amber"><span class="pipe-badge">4. Weighted Sum</span><p>Multiply each feature by its weight and add: <code>sum(w * x)</code>.</p></div>
+<div class="pipe-step"><span class="pipe-badge">5. Rank &amp; Pick</span><p>Sort highest score first (ties broken alphabetically by name).</p></div>
+</div>
+<div class="pipe-note">Predict before running: exclude completed items first, then compare weighted sums.</div>
+<ol>
+<li>By hand, compute the score for each uncompleted item with <code>weights = [2, 1, 3]</code>. Why is Already Done excluded?</li>
+<li>Predict how the ranking changes if the <code>practical</code> weight increases from <code>1</code> to <code>3</code> (<code>weights = [2, 3, 3]</code>).</li>
+<li>Run <code>final_practical.py</code> in the <a href="#workspace">Python workspace</a> or test both weight vectors in the <a href="#explorers">Case 1 bench</a>.</li>
+</ol>
+<label class="question" for="case1-answer">Record the scores for both weight settings, explain why Already Done is absent, and note the tie at weights = [2, 3, 3].</label>
+<textarea class="answer" id="case1-answer" data-answer="case1-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="case1"> I predicted, checked, and explained Case 1.</label>
+</section>
+
+<section id="case2">
+<h2>Case 2 · Bayesian decision under uncertainty</h2>
+<div class="pipeline" aria-label="Bayesian decision pipeline">
+<div class="pipe-step"><span class="pipe-badge">1. Prior</span><p><code>P(Fault) = 0.10</code><br><code>P(No fault) = 0.90</code></p></div>
+<div class="pipe-step"><span class="pipe-badge">2. Alert Likelihood</span><p><code>P(Alert|Fault) = 0.80</code><br><code>P(Alert|No fault) = 0.10</code></p></div>
+<div class="pipe-step teal"><span class="pipe-badge">3. Joint Weights</span><p>Fault: <code>0.10 × 0.80 = 0.08</code><br>No fault: <code>0.90 × 0.10 = 0.09</code></p></div>
+<div class="pipe-step amber"><span class="pipe-badge">4. Normalize</span><p>Total <code>0.17</code> → <code>P(Fault|Alert) = 8/17</code>, <code>P(No|Alert) = 9/17</code>.</p></div>
+<div class="pipe-step"><span class="pipe-badge">5. Expected Loss</span><p>Inspect: <code>2 × 9/17</code><br>Ignore: <code>10 × 8/17</code><br>Pick smaller loss.</p></div>
+</div>
+<div class="pipe-note">A decision depends on both the posterior probability and the asymmetric costs of mistakes.</div>
+<ol>
+<li>Verify the two expected losses by hand for <code>miss_fault_cost = 10</code> and <code>inspect_false_cost = 2</code>. Which action has the smaller expected loss even though <code>P(Fault | Alert) &lt; 0.5</code>?</li>
+<li>Predict what happens to the posterior and the chosen action if <code>miss_fault_cost</code> drops from <code>10</code> to <code>2</code>.</li>
+<li>Check both cases in <code>final_practical.py</code> or the <a href="#explorers">Case 2 bench</a>.</li>
+</ol>
+<label class="question" for="case2-answer">Record both expected losses before and after changing miss_fault_cost to 2, and explain why the posterior stays 8/17.</label>
+<textarea class="answer" id="case2-answer" data-answer="case2-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="case2"> I predicted, checked, and explained Case 2.</label>
+</section>
+
+<section id="case3">
+<h2>Case 3 · ML-based anomaly detection (network flow)</h2>
+<div class="pipeline" aria-label="Flow novelty pipeline">
+<div class="pipe-step"><span class="pipe-badge">1. Packets</span><p>A network connection transfers data as packets between host and server.</p></div>
+<div class="pipe-step"><span class="pipe-badge">2. Flow Summary</span><p>Duration: <code>10 s</code><br>Packets: <code>150</code><br>Bytes: <code>30,000</code></p></div>
+<div class="pipe-step teal"><span class="pipe-badge">3. Two Features</span><p>Rate: <code>150 / 10 = 15 pkt/s</code><br>Size: <code>30,000 / 150 = 200 B/pkt</code><br>Raw: <code>[15, 200]</code></p></div>
+<div class="pipe-step amber"><span class="pipe-badge">4. Min-Max Scale</span><p>Min: <code>[10, 100]</code><br>Range: <code>[10, 200]</code><br>Scaled: <code>[0.5, 0.5]</code></p></div>
+<div class="pipe-step"><span class="pipe-badge">5. Reference Grid</span>
+<div class="plot-wrap">
+<svg viewBox="0 0 180 165" role="img" aria-label="Unit square showing four scaled reference corners [0,0], [1,0], [0,1], [1,1] and query point [0.5, 0.5] in the center">
+<line x1="30" y1="135" x2="155" y2="135" stroke="#abbbcc" stroke-width="1.5"/>
+<line x1="30" y1="135" x2="30" y2="15" stroke="#abbbcc" stroke-width="1.5"/>
+<line x1="30" y1="135" x2="140" y2="25" stroke="#5b738c" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="30" y1="25" x2="140" y2="135" stroke="#5b738c" stroke-width="1" stroke-dasharray="4 3"/>
+<circle cx="30" cy="135" r="5" fill="#77d9c5"/>
+<circle cx="140" cy="135" r="5" fill="#77d9c5"/>
+<circle cx="30" cy="25" r="5" fill="#77d9c5"/>
+<circle cx="140" cy="25" r="5" fill="#77d9c5"/>
+<circle cx="85" cy="80" r="6" fill="#f4cb78"/>
+<text x="34" y="150" fill="#abbbcc" font-size="10" font-family="Consolas,monospace">[0,0]</text>
+<text x="126" y="150" fill="#abbbcc" font-size="10" font-family="Consolas,monospace">[1,0]</text>
+<text x="36" y="22" fill="#abbbcc" font-size="10" font-family="Consolas,monospace">[0,1]</text>
+<text x="126" y="22" fill="#abbbcc" font-size="10" font-family="Consolas,monospace">[1,1]</text>
+<text x="95" y="76" fill="#f4cb78" font-size="10" font-family="Consolas,monospace">Query [0.5,0.5]</text>
+</svg>
+</div>
+</div>
+</div>
+<div class="pipe-note">Scale features before comparing distance because their units and ranges differ.</div>
+<pre data-executable="true"><code>import math
+rate, size = 150 / 10, 30000 / 150
+scaled = [(rate - 10) / 10, (size - 100) / 200]
+dist = math.hypot(scaled[0] - 0, scaled[1] - 0)
+print(round(scaled[0], 6), round(scaled[1], 6), round(dist, 6), dist > 0.75)</code></pre>
+<ol>
+<li>Verify why <code>[0.5, 0.5]</code> is distance <code>√0.5 ≈ 0.707107</code> from every reference corner, so threshold <code>0.75</code> gives <strong>No flag</strong>.</li>
+<li>Predict what happens if you lower the threshold to <code>0.60</code>. Then restore <code>0.75</code> and test a burst flow (<code>Duration = 10</code>, <code>Packets = 220</code>, <code>Bytes = 44,000</code>).</li>
+<li>Verify both in Python or the <a href="#explorers">Case 3 bench</a> and explain why the burst flow is not flagged at threshold <code>0.75</code> even though its rate exceeds <code>20</code>.</li>
+</ol>
+<label class="question" for="case3-answer">Record the scaled query, nearest distance, and flag decision for threshold 0.60 and for the burst flow at 0.75.</label>
+<textarea class="answer" id="case3-answer" data-answer="case3-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="case3"> I predicted, checked, and explained Case 3.</label>
+</section>
+
+<section id="review">
+<h2>Interpret results from Classes 9–11</h2>
+<p>Answer each short interpretation prompt without running extra code first:</p>
+<ol>
+<li><strong>Class 9 (Federated learning):</strong> Three sites have <code>2, 4, 1</code> records. Why does dropping the 4-record site change the aggregated update even if the learning rate stays fixed?</li>
+<li><strong>Class 10 (Quantum computing &amp; ML):</strong> Why does inserting a <code>Z</code> gate between <code>H → H</code> change the final measurement from <code>0</code> to <code>1</code> even though squaring right after <code>H → Z</code> still gives <code>P(0) = 0.5, P(1) = 0.5</code>?</li>
+<li><strong>Class 11 (Meta-learning):</strong> Why must the query set stay separate from the support set when evaluating one-step adaptation?</li>
+</ol>
+<label class="question" for="review-answer">Write one concise, concrete explanation for each of the three prompts (Classes 9, 10, and 11).</label>
+<textarea class="answer" id="review-answer" data-answer="review-answer"></textarea>
+<label class="question" for="exit-answer">Exit check: Across all three practical cases today, name one place where changing a threshold, cost, or weight flips the decision without changing the underlying data.</label>
+<textarea class="answer" id="exit-answer" data-answer="exit-answer"></textarea>
+<label class="completion"><input type="checkbox" data-complete="review"> I completed the Classes 9–11 interpretation review and exit check.</label>
+<details><summary>30-minute self-study</summary>
+<p>Review one case you found hardest today: write a fresh test input by hand (a new preference vector, a new prior, or a new packet count), predict the output on paper, and verify it in <code>final_practical.py</code> or the offline bench.</p>
+<label class="question" for="homework-answer">Record your new test input, hand prediction, verified output, and one limitation of that model.</label>
+<textarea class="answer" id="homework-answer" data-answer="homework-answer"></textarea>
+</details>
+<div class="actions"><button type="button" class="primary" data-export>Export my answers</button><button type="button" data-print>Print / save as PDF</button></div>
+<p class="status" id="export-status" role="status"></p>
+</section>
+
+<section id="explorers">
+<h2>Check all three practical cases offline</h2>
+<div class="card">
+<h3>Case 1 · Recommendation bench</h3>
+<div class="grid">
+<div class="field"><label for="w-short">Weight: short</label><input id="w-short" type="number" step="any" value="2" data-persist></div>
+<div class="field"><label for="w-practical">Weight: practical</label><input id="w-practical" type="number" step="any" value="1" data-persist></div>
+<div class="field"><label for="w-python">Weight: python</label><input id="w-python" type="number" step="any" value="3" data-persist></div>
+</div>
+<div class="actions"><button type="button" class="primary" id="run-case1">Rank uncompleted items</button></div>
+<p class="error" id="case1-error" role="alert"></p>
+<div id="case1-result" hidden aria-live="polite"><p id="case1-output"></p></div>
+</div>
+
+<div class="card">
+<h3>Case 2 · Bayesian decision bench</h3>
+<div class="grid">
+<div class="field"><label for="b-prior">Prior P(Fault) (0 to 1)</label><input id="b-prior" type="number" min="0" max="1" step="any" value="0.1" data-persist></div>
+<div class="field"><label for="b-miss-cost">Miss-fault cost (≥ 0)</label><input id="b-miss-cost" type="number" min="0" step="any" value="10" data-persist></div>
+</div>
+<div class="actions"><button type="button" class="primary" id="run-case2">Compute posterior &amp; decision</button></div>
+<p class="error" id="case2-error" role="alert"></p>
+<div id="case2-result" hidden aria-live="polite"><p id="case2-output"></p></div>
+</div>
+
+<div class="card">
+<h3>Case 3 · Flow novelty bench</h3>
+<div class="grid">
+<div class="field"><label for="f-duration">Duration (seconds &gt; 0)</label><input id="f-duration" type="number" min="0.001" step="any" value="10" data-persist></div>
+<div class="field"><label for="f-packets">Packets (integer ≥ 1)</label><input id="f-packets" type="number" min="1" step="1" value="150" data-persist></div>
+<div class="field"><label for="f-bytes">Bytes (integer ≥ 0)</label><input id="f-bytes" type="number" min="0" step="1" value="30000" data-persist></div>
+<div class="field"><label for="f-threshold">Novelty threshold (≥ 0)</label><input id="f-threshold" type="number" min="0" step="any" value="0.75" data-persist></div>
+</div>
+<div class="actions"><button type="button" class="primary" id="run-case3">Scale &amp; check novelty</button></div>
+<p class="error" id="case3-error" role="alert"></p>
+<div id="case3-result" hidden aria-live="polite"><p id="case3-output"></p></div>
+</div>
+</section>
+<!-- PYTHON_WORKSPACE -->
+<footer><p><a href="../Class11/index.html">← Class 11</a> · <a href="../index.html#sessions">Course homepage</a></p></footer>
+</main>
+</div>
+<script type="application/json" id="python-examples"><!-- EXAMPLE_JSON --></script>
+<script>/* LESSON_SCRIPT */</script>
+</body>
+</html>
